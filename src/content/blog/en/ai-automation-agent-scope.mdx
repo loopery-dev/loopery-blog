@@ -1,0 +1,46 @@
+---
+title: "I Let My AI Assistant Sign Into Gov24 and Hometax. I Only Tapped Approve Twice."
+description: "Over lunch I handed my AI assistant my Gov24 and Hometax logins, a morning news brief, and a review of my blog repo. The rule I gave it: go ahead with anything I can undo, and stop before anything I can't."
+pubDate: 2026-12-18
+category: "ai-automation"
+tags: ["AI Agents", "Autonomy", "Approval Gates", "Pickle", "Verification"]
+draft: false
+---
+
+Earlier today I asked my AI assistant to log in to Gov24 and Hometax with my account. A few moments later an authentication request popped up in the Toss app on my phone, I approved it twice, and that was that.
+
+All the assistant did was open the pages, pick Toss on the simple-authentication screen, and type in my name, date of birth, and phone number to send the request. The two taps were mine. They were the last door.
+
+It did nothing afterward. No applications, no document requests, no payments. The sign-up pop-up that appears right after login was dismissed with "do not apply," and once it had confirmed the logged-in screen, it closed the browser. It doesn't save the session, so next time I'll have to approve again in the Toss app.
+
+One practical note if you use the site: Gov24 goes into a scheduled maintenance from 7:30 p.m. today to 3 p.m. tomorrow, so if you need it tonight, do it before then.
+
+Before the login, it had already done a couple of other things. In the morning I asked for a roundup of the day's tech and tech-investing buzz, and it came back with Nvidia's plan to supply Vera Rubin while keeping ownership, TSMC's 2nm fab in Texas, Micron's HBM packaging site in New York, Samsung's LPDDR6 roadmap, and DeepSeek training on a mix of Nvidia and Huawei chips — plus yesterday's US chip rally as the investing backdrop. That roundup became the seed for the tech-investing post I wrote separately today.
+
+I also asked it to take a look at my blog repository (loopery-blog). It came back with three things: the header and footer social links are still Astro template defaults, there's no CI such as GitHub Actions, and the "published posts" table in the README stops at the first six posts.
+
+It reported all three and changed none of them. This blog deploys to Vercel the moment something is pushed to main, so one slip goes live right away. What to change is mine to decide.
+
+The rule I use here is simple. Not "what can AI do" but "if it gets it wrong, can I undo it?"
+
+My assistant app has three autonomy settings: ask every time, ask only when something is hard to undo, and act on its own when needed. I picked the middle one.
+
+Under that rule the line is pretty clear. Reading, searching, summarizing, and drafting are fine to botch because you can just do them again. An email, though, has already reached the other person the moment it's sent. A payment has moved money. A confirmed booking is a hassle to cancel, and deleting or deploying is much the same. So the first kind goes to the assistant, and the second waits for my approval. Today's login worked exactly like that: filling in and sending the request was the assistant's job, but proving who I am was the last door, and I opened it myself, twice, on my phone.
+
+My day job is building verification frameworks in C/C++. In safety-critical systems you put an interlock or an approval gate in front of an irreversible action — a device that blocks the next step unless the conditions are met. Handling an agent turns out to be the same problem. Decide how far you trust it, then make sure a person stands in front of anything that crosses that line.
+
+There are still rough edges. Because the session isn't saved, every login needs another approval, and when approvals come too often, people start tapping without reading. Save the session to cut down on approvals, though, and my credentials stay sitting there. There's no single right answer, so I'll tune it as I hand over more work.
+
+The smarter AI gets, the more the point seems to be not giving it more to do, but deciding where it has to stop. Today that line held pretty well.
+
+---
+
+**Sources**
+
+Official documents and primary sources
+- Gov24 notice board, "정부24 시스템 정기점검 안내(12.18~19)" (posted Dec. 4, 2026; maintenance Dec. 18, 19:30 – Dec. 19, 15:00 KST) — https://plus.gov.kr/portal/ntcmttr/ntcmttrdtl?pstSn=402126
+- Blog repository `loopery-dev/loopery-blog` (social links, no CI workflow, README "published posts" table, 15 Korean and 15 English posts) — https://github.com/loopery-dev/loopery-blog
+
+Direct observation
+- December 18, 2026 record: Gov24 and Hometax Toss simple-authentication login (two approvals in the Toss app, session not saved), morning tech and tech-investing roundup, blog repository review
+- Pickle autonomy setting: ask only when hard to undo (`ask_hard_to_undo`)
