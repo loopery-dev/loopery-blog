@@ -47,6 +47,8 @@ export default defineConfig({
 		'/en/blog/category/physical-ai': '/en/blog/category/tech/',
 		'/blog/category/personal-finance': '/blog/category/finance/',
 		'/en/blog/category/personal-finance': '/en/blog/category/finance/',
+		'/blog/category/tech/autonomous-driving': '/blog/category/tech/ai/',
+		'/en/blog/category/tech/autonomous-driving': '/en/blog/category/tech/ai/',
 	},
 	integrations: [mdx(), sitemap()],
 	fonts: [
