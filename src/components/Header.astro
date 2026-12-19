@@ -66,25 +66,17 @@ const {
 	</nav>
 </header>
 <style>
-	/* 애플 사이트처럼 상단에 붙는 얇은 반투명 바. 뒤 콘텐츠가 흐리게 비친다. */
+	/* 글 위주 레이아웃: 배경·테두리 없는 얇은 상단 줄. 본문과 같은 폭에 맞춘다. */
 	header {
-		position: sticky;
-		top: 0;
-		z-index: 100;
 		margin: 0;
 		padding: 0 1em;
-		background: rgba(22, 22, 23, 0.8);
-		-webkit-backdrop-filter: saturate(180%) blur(20px);
-		backdrop-filter: saturate(180%) blur(20px);
-		border-bottom: 1px solid var(--hairline);
 	}
 	h2 {
 		margin: 0;
-		font-size: 0.95em;
+		font-size: 1em;
 		font-weight: 600;
 		letter-spacing: -0.01em;
 	}
-
 	h2 a,
 	h2 a.active {
 		text-decoration: none;
@@ -93,15 +85,19 @@ const {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		max-width: 1024px;
-		height: 52px;
+		gap: 1em;
+		width: var(--content-width);
+		max-width: 100%;
+		height: 64px;
 		margin: 0 auto;
+		padding: 0 1em;
+		box-sizing: border-box;
 	}
 	/* HeaderLink·LanguageSwitcher는 별도 컴포넌트라 :global로 잡는다. */
 	nav :global(a) {
-		padding: 0.5em 0.6em;
-		font-size: 0.8em;
-		color: rgba(var(--black), 0.8);
+		padding: 0.4em 0.45em;
+		font-size: 0.88em;
+		color: rgb(var(--gray));
 		text-decoration: none;
 		transition: color 0.2s var(--ease);
 	}
@@ -109,38 +105,34 @@ const {
 		color: rgb(var(--black));
 	}
 	h2 a {
-		font-size: 1.05em;
+		font-size: 1em;
 		color: rgb(var(--black));
 		padding-left: 0;
 	}
 	nav :global(a.active) {
 		color: rgb(var(--black));
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
 	}
 	.internal-links {
 		display: flex;
 		align-items: center;
-		gap: 0.2em;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		margin-right: -0.45em;
 	}
-	.social-links,
-	.social-links a {
-		display: flex;
-		align-items: center;
-	}
-	.social-links svg {
-		width: 20px;
-		height: 20px;
+	/* 소셜 아이콘은 상단에서는 숨기고 푸터에만 둔다(좁은 한 단 레이아웃이라 자리가 없다). */
+	.social-links {
+		display: none;
 	}
 	@media (max-width: 720px) {
-		.social-links {
-			display: none;
-		}
 		nav {
-			height: 48px;
+			padding: 0;
+			height: 56px;
 		}
 		nav :global(a) {
-			padding: 0.5em 0.4em;
+			padding: 0.4em 0.35em;
+			font-size: 0.85em;
 		}
 	}
 </style>
