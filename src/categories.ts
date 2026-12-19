@@ -14,7 +14,6 @@ import type { Lang } from './i18n/utils';
 export const CATEGORY_SLUGS = ['tech', 'finance'] as const;
 export const SUBCATEGORY_SLUGS = [
 	'ai',
-	'autonomous-driving',
 	'sw-engineering',
 	'stocks',
 	'real-estate',
@@ -47,27 +46,18 @@ export const CATEGORIES: CategoryMeta[] = [
 		slug: 'tech',
 		label: '기술',
 		icon: '🛠️',
-		desc: 'AI, 자율주행, 그리고 직접 만들며 배운 소프트웨어 엔지니어링을 다룹니다.',
+		desc: 'AI(자율주행·Physical AI 포함)와 직접 만들며 배운 소프트웨어 엔지니어링을 다룹니다.',
 		label_en: 'Tech',
-		desc_en: 'AI, autonomous driving, and the software engineering I learn by building things.',
+		desc_en: 'AI (including autonomous driving and physical AI) and the software engineering I learn by building things.',
 		subcategories: [
 			{
 				slug: 'ai',
 				parent: 'tech',
 				label: 'AI',
 				icon: '🤖',
-				desc: 'AI 에이전트와 엔터프라이즈 AI를 직접 써보고 뜯어본 기록입니다.',
+				desc: 'AI 에이전트·엔터프라이즈 AI부터 자율주행·Physical AI까지 직접 써보고 뜯어본 기록입니다.',
 				label_en: 'AI',
-				desc_en: 'Hands-on notes and teardowns of AI agents and enterprise AI.',
-			},
-			{
-				slug: 'autonomous-driving',
-				parent: 'tech',
-				label: '자율주행',
-				icon: '🚗',
-				desc: '엔드투엔드·추론 중심 자율주행 등 자율주행 기술의 흐름을 정리합니다.',
-				label_en: 'Autonomous Driving',
-				desc_en: 'End-to-end and reasoning-centric autonomous driving, and where the field is heading.',
+				desc_en: 'Hands-on notes and teardowns of AI agents, enterprise AI, autonomous driving, and physical AI.',
 			},
 			{
 				slug: 'sw-engineering',

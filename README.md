@@ -67,7 +67,7 @@ draft: false
 
 | category | subcategory |
 |---|---|
-| `tech` (기술) | `ai` (AI), `autonomous-driving` (자율주행), `sw-engineering` (SW 엔지니어링) |
+| `tech` (기술) | `ai` (AI, 자율주행·Physical AI 포함), `sw-engineering` (SW 엔지니어링) |
 | `finance` (재테크) | `stocks` (주식), `real-estate` (부동산), `asset-management` (자산관리) |
 
 - `subcategory`는 생략할 수 있다. 어느 서브카테고리에도 맞지 않는 글은 카테고리 페이지에만 나온다.
