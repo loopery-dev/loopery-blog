@@ -1,7 +1,7 @@
 // UI 문구 사전. 새 페이지/컴포넌트에서 문구가 필요해지면 여기에 ko/en 쌍으로 추가한다.
 export const UI = {
 	ko: {
-		siteTitle: '루퍼',
+		siteTitle: 'Looper',
 		siteDescription: '자동화 & 검증 — 믿고 손을 놓을 수 있는 루프를 짓습니다.',
 		heroTagline: '믿고 손을 놓을 수 있는 루프를 짓습니다.',
 		heroCta: '최신 글 보러가기 →',
@@ -14,7 +14,7 @@ export const UI = {
 		switchTo: 'English',
 		aboutTitle: 'About',
 		lastUpdatedOn: '마지막 수정',
-		footerRights: '루퍼. All rights reserved.',
+		footerRights: 'Looper. All rights reserved.',
 		privacyPolicy: '개인정보처리방침',
 	},
 	en: {
