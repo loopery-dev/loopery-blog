@@ -26,6 +26,7 @@ const {
 	updatedDate,
 	heroImage,
 	category,
+	subcategory,
 	slug,
 	lang = 'ko',
 	hasTranslation = true,
@@ -124,7 +125,7 @@ const viewSlug = slug && (lang === 'en' ? `en-${slug}` : slug);
 						{
 							category && (
 								<div class="category">
-									<CategoryBadge category={category} lang={lang} />
+									<CategoryBadge category={category} subcategory={subcategory} lang={lang} />
 								</div>
 							)
 						}

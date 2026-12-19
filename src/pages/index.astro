@@ -121,6 +121,31 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 				font-size: 0.95em;
 				line-height: 1.6;
 			}
+			.topic-main {
+				display: block;
+				text-decoration: none;
+				color: inherit;
+			}
+			.topic-subs {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+				margin-top: 1em;
+			}
+			.topic-subs a {
+				font-size: 0.85em;
+				font-weight: 700;
+				color: rgb(var(--gray-dark));
+				background: rgb(var(--gray-light));
+				padding: 0.3em 0.8em;
+				border-radius: 999px;
+				text-decoration: none;
+				transition: background 0.2s ease;
+			}
+			.topic-subs a:hover {
+				background: rgba(35, 55, 255, 0.16);
+				color: var(--accent);
+			}
 			section.recent {
 				max-width: 720px;
 				margin: 0 auto;
@@ -187,11 +212,20 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 				<div class="topic-grid">
 					{
 						CATEGORIES.map((c) => (
-							<a class="topic-card" href={`/blog/category/${c.slug}/`}>
-								<span class="icon">{c.icon}</span>
-								<h3>{c.label}</h3>
-								<p>{c.desc}</p>
-							</a>
+							<div class="topic-card">
+								<a class="topic-main" href={`/blog/category/${c.slug}/`}>
+									<span class="icon">{c.icon}</span>
+									<h3>{c.label}</h3>
+									<p>{c.desc}</p>
+								</a>
+								<div class="topic-subs">
+									{c.subcategories.map((s) => (
+										<a href={`/blog/category/${c.slug}/${s.slug}/`}>
+											{s.icon} {s.label}
+										</a>
+									))}
+								</div>
+							</div>
 						))
 					}
 				</div>

@@ -53,12 +53,27 @@ description: "SEO 요약 (2문장 이내)"
 pubDate: 2026-09-02
 updatedDate: 2026-09-02   # 선택
 heroImage: ../../assets/xxx.jpg   # 선택
-category: "ai-automation"   # src/categories.ts의 CATEGORY_SLUGS 중 하나, 필수
+category: "tech"            # "tech"(기술) | "finance"(재테크), 필수
+subcategory: "ai"           # 선택. category의 하위 값만 가능 (아래 표)
 tags: ["ClaudeCode", "Obsidian"]
 lang: "kr"   # "kr" | "en" — 듀얼 발행용
 draft: false
 ---
 ```
+
+### 카테고리
+
+카테고리는 2단계다. 값 목록·라벨·아이콘은 `src/categories.ts`에서 관리한다.
+
+| category | subcategory |
+|---|---|
+| `tech` (기술) | `ai` (AI), `autonomous-driving` (자율주행), `sw-engineering` (SW 엔지니어링) |
+| `finance` (재테크) | `stocks` (주식), `real-estate` (부동산), `asset-management` (자산관리) |
+
+- `subcategory`는 생략할 수 있다. 어느 서브카테고리에도 맞지 않는 글은 카테고리 페이지에만 나온다.
+- 부모가 다른 조합(예: `tech` + `stocks`)은 빌드가 실패한다.
+- 페이지 경로: `/blog/category/<category>/`, `/blog/category/<category>/<subcategory>/` (영어는 앞에 `/en`).
+- 예전 1단계 카테고리 URL은 `astro.config.mjs`의 `redirects`와 `public/(en/)blog/category/<구 슬러그>/`의 정적 폴백으로 새 경로에 연결된다.
 
 ## 📊 조회수 · 💬 댓글
 

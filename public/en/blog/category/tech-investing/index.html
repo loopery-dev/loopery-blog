@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  카테고리 개편(2026-12, 기술·재테크 2단계 구조)에 대한 정적 폴백.
+  구 슬러그 "tech-investing" → /en/blog/category/tech/
+
+  astro.config.mjs의 redirects가 만드는 Vercel 라우트는 트레일링 슬래시가 없는
+  경로만 완전 일치로 잡는다. 슬래시가 붙은 이 경로(예전 sitemap이 쓰던 정식 형태)로
+  들어온 요청을 Vercel이 정규화해주지 않는 경우를 대비한 파일이다.
+  매핑 표는 src/categories.ts의 LEGACY_CATEGORY_REDIRECTS 참고.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Moved — Tech</title>
+		<link rel="canonical" href="https://loopery.dev/en/blog/category/tech/" />
+		<meta name="robots" content="noindex, follow" />
+		<meta http-equiv="refresh" content="0; url=/en/blog/category/tech/" />
+		<script>
+			window.location.replace('/en/blog/category/tech/');
+		</script>
+		<style>
+			body {
+				margin: 0;
+				min-height: 100vh;
+				display: grid;
+				place-items: center;
+				font-family: system-ui, sans-serif;
+				line-height: 1.6;
+				text-align: center;
+				padding: 1.5rem;
+			}
+		</style>
+	</head>
+	<body>
+		<p>
+			This category has moved to <strong>Tech</strong>.<br />
+			<a href="/en/blog/category/tech/">/en/blog/category/tech/</a>
+		</p>
+	</body>
+</html>

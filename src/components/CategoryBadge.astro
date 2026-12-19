@@ -1,22 +1,30 @@
 ---
-import { getCategory } from '../categories';
+import { categoryPath, getCategory, getSubcategory } from '../categories';
 import type { Lang } from '../i18n/utils';
 
 interface Props {
 	category: string;
+	subcategory?: string;
 	lang?: Lang;
+	/** true면 서브카테고리 이름만 보여준다 (카테고리 페이지 안처럼 상위가 이미 보이는 곳). */
+	compact?: boolean;
 }
 
-const { category, lang = 'ko' } = Astro.props;
+const { category, subcategory, lang = 'ko', compact = false } = Astro.props;
 const meta = getCategory(category);
-const prefix = lang === 'en' ? '/en' : '';
+const sub = getSubcategory(subcategory);
+const isEn = lang === 'en';
+const catLabel = meta && (isEn ? meta.label_en : meta.label);
+const subLabel = sub && (isEn ? sub.label_en : sub.label);
+const text = sub ? (compact ? subLabel : `${catLabel} · ${subLabel}`) : catLabel;
+const icon = sub ? sub.icon : meta?.icon;
 ---
 
 {
 	meta && (
-		<a class="category-badge" href={`${prefix}/blog/category/${meta.slug}/`}>
-			<span aria-hidden="true">{meta.icon}</span>
-			{lang === 'en' ? meta.label_en : meta.label}
+		<a class="category-badge" href={categoryPath(lang, meta.slug, sub?.slug)}>
+			<span aria-hidden="true">{icon}</span>
+			{text}
 		</a>
 	)
 }
