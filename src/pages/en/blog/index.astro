@@ -26,9 +26,19 @@ const posts = (await getCollection('blogEn'))
 			}
 			.category-filter {
 				display: flex;
-				flex-wrap: wrap;
+				flex-direction: column;
 				gap: 0.6em;
 				margin-bottom: 2em;
+			}
+			.filter-group {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.6em;
+			}
+			.category-filter a.filter-top {
+				color: var(--accent);
+				background: rgba(35, 55, 255, 0.08);
 			}
 			.category-filter a {
 				font-size: 0.85em;
@@ -103,9 +113,14 @@ const posts = (await getCollection('blogEn'))
 			<nav class="category-filter">
 				{
 					CATEGORIES.map((c) => (
-						<a href={`/en/blog/category/${c.slug}/`}>
-							{c.icon} {c.label_en}
-						</a>
+						<div class="filter-group">
+							<a class="filter-top" href={`/en/blog/category/${c.slug}/`}>
+								{c.icon} {c.label_en}
+							</a>
+							{c.subcategories.map((s) => (
+								<a href={`/en/blog/category/${c.slug}/${s.slug}/`}>{s.label_en}</a>
+							))}
+						</div>
 					))
 				}
 			</nav>
@@ -115,7 +130,7 @@ const posts = (await getCollection('blogEn'))
 						posts.map((post) => (
 							<li>
 								<div class="card-category">
-									<CategoryBadge category={post.data.category} lang="en" />
+									<CategoryBadge category={post.data.category} subcategory={post.data.subcategory} lang="en" />
 								</div>
 								<a href={`/en/blog/${post.id}/`}>
 									{post.data.heroImage && (

@@ -1,0 +1,238 @@
+---
+// 카테고리·서브카테고리 목록 페이지가 공유하는 본문.
+// src/pages/(en/)blog/category/[category]/index.astro 와 [subcategory].astro가 쓴다.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from './BaseHead.astro';
+import CategoryBadge from './CategoryBadge.astro';
+import Footer from './Footer.astro';
+import FormattedDate from './FormattedDate.astro';
+import Header from './Header.astro';
+import {
+	categoryPath,
+	type CategoryMeta,
+	type SubcategoryMeta,
+} from '../categories';
+import { SITE_TITLE } from '../consts';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	category: CategoryMeta;
+	/** 서브카테고리 페이지일 때만 넘긴다. */
+	subcategory?: SubcategoryMeta;
+	posts: (CollectionEntry<'blog'> | CollectionEntry<'blogEn'>)[];
+}
+
+const { lang, category, subcategory, posts } = Astro.props;
+const ui = t(lang);
+const isEn = lang === 'en';
+const altLang: Lang = isEn ? 'ko' : 'en';
+
+const current = subcategory ?? category;
+const label = isEn ? current.label_en : current.label;
+const desc = isEn ? current.desc_en : current.desc;
+const categoryLabel = isEn ? category.label_en : category.label;
+const siteTitle = isEn ? ui.siteTitle : SITE_TITLE;
+const blogHref = isEn ? '/en/blog' : '/blog';
+const postPrefix = isEn ? '/en/blog' : '/blog';
+const altHref = categoryPath(altLang, category.slug, subcategory?.slug);
+const allLabel = isEn ? 'All' : '전체';
+// 카테고리 페이지에서는 글마다 어느 서브카테고리인지 뱃지로 보여준다.
+const showBadge = !subcategory;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<BaseHead
+			title={subcategory ? `${label} · ${categoryLabel} | ${siteTitle}` : `${label} | ${siteTitle}`}
+			description={desc}
+			lang={lang}
+			hasTranslation={true}
+		/>
+		<style>
+			main {
+				width: 960px;
+			}
+			.category-header {
+				margin-bottom: 1.5em;
+			}
+			.category-header .icon {
+				font-size: 2em;
+				display: block;
+				margin-bottom: 0.2em;
+			}
+			.category-header .parent {
+				font-size: 0.9em;
+				font-weight: 700;
+				text-decoration: none;
+			}
+			.category-header h1 {
+				margin-top: 0.1em;
+			}
+			.category-header p {
+				color: rgb(var(--gray));
+			}
+			.back-link {
+				display: inline-block;
+				margin-bottom: 1.5em;
+				font-size: 0.9em;
+			}
+			.sub-filter {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.6em;
+				margin-bottom: 2em;
+			}
+			.sub-filter a {
+				font-size: 0.85em;
+				font-weight: 700;
+				color: rgb(var(--gray-dark));
+				background: rgb(var(--gray-light));
+				padding: 0.4em 0.9em;
+				border-radius: 999px;
+				text-decoration: none;
+				transition: background 0.2s ease;
+			}
+			.sub-filter a:hover,
+			.sub-filter a[aria-current='page'] {
+				background: rgba(35, 55, 255, 0.16);
+				color: var(--accent);
+			}
+			.empty {
+				color: rgb(var(--gray));
+			}
+			.card-category {
+				display: block;
+				margin-bottom: 0.5rem;
+			}
+			ul {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 2rem;
+				list-style-type: none;
+				margin: 0;
+				padding: 0;
+			}
+			ul li {
+				width: calc(50% - 1rem);
+			}
+			ul li * {
+				text-decoration: none;
+				transition: 0.2s ease;
+			}
+			ul li img {
+				margin-bottom: 0.5rem;
+				border-radius: 12px;
+			}
+			ul li a {
+				display: block;
+			}
+			.title {
+				margin: 0;
+				color: rgb(var(--black));
+				line-height: 1;
+			}
+			.date {
+				margin: 0;
+				color: rgb(var(--gray));
+			}
+			ul li a:hover h4,
+			ul li a:hover .date {
+				color: rgb(var(--accent));
+			}
+			ul a:hover img {
+				box-shadow: var(--box-shadow);
+			}
+			@media (max-width: 720px) {
+				ul {
+					gap: 0.5em;
+				}
+				ul li {
+					width: 100%;
+					text-align: center;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		{
+			isEn ? (
+				<Header lang="en" homeHref="/en" blogHref="/en/blog" aboutHref="/en/about" altHref={altHref} />
+			) : (
+				<Header lang="ko" toolsHref="/tools" altHref={altHref} />
+			)
+		}
+		<main>
+			<a class="back-link" href={blogHref}>
+				{ui.backToAll}
+			</a>
+			<div class="category-header">
+				<span class="icon" aria-hidden="true">{current.icon}</span>
+				{
+					subcategory && (
+						<a class="parent" href={categoryPath(lang, category.slug)}>
+							{category.icon} {categoryLabel}
+						</a>
+					)
+				}
+				<h1>{label}</h1>
+				<p>{desc}</p>
+			</div>
+			<nav class="sub-filter" aria-label={isEn ? 'Subcategories' : '서브카테고리'}>
+				<a
+					href={categoryPath(lang, category.slug)}
+					aria-current={subcategory ? undefined : 'page'}
+				>
+					{allLabel}
+				</a>
+				{
+					category.subcategories.map((s) => (
+						<a
+							href={categoryPath(lang, category.slug, s.slug)}
+							aria-current={subcategory?.slug === s.slug ? 'page' : undefined}
+						>
+							{s.icon} {isEn ? s.label_en : s.label}
+						</a>
+					))
+				}
+			</nav>
+			<section>
+				{
+					posts.length === 0 ? (
+						<p class="empty">{ui.emptyCategory}</p>
+					) : (
+						<ul>
+							{posts.map((post) => (
+								<li>
+									{showBadge && post.data.subcategory && (
+										<div class="card-category">
+											<CategoryBadge
+												category={post.data.category}
+												subcategory={post.data.subcategory}
+												lang={lang}
+												compact
+											/>
+										</div>
+									)}
+									<a href={`${postPrefix}/${post.id}/`}>
+										{post.data.heroImage && (
+											<Image width={720} height={360} src={post.data.heroImage} alt="" />
+										)}
+										<h4 class="title">{post.data.title}</h4>
+										<p class="date">
+											<FormattedDate date={post.data.pubDate} />
+										</p>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</section>
+		</main>
+		<Footer lang={lang} privacyHref={isEn ? '/en/privacy' : '/privacy'} />
+	</body>
+</html>

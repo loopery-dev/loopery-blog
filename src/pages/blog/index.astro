@@ -24,9 +24,19 @@ const posts = (await getCollection('blog'))
 			}
 			.category-filter {
 				display: flex;
-				flex-wrap: wrap;
+				flex-direction: column;
 				gap: 0.6em;
 				margin-bottom: 2em;
+			}
+			.filter-group {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.6em;
+			}
+			.category-filter a.filter-top {
+				color: var(--accent);
+				background: rgba(35, 55, 255, 0.08);
 			}
 			.category-filter a {
 				font-size: 0.85em;
@@ -101,9 +111,14 @@ const posts = (await getCollection('blog'))
 			<nav class="category-filter">
 				{
 					CATEGORIES.map((c) => (
-						<a href={`/blog/category/${c.slug}/`}>
-							{c.icon} {c.label}
-						</a>
+						<div class="filter-group">
+							<a class="filter-top" href={`/blog/category/${c.slug}/`}>
+								{c.icon} {c.label}
+							</a>
+							{c.subcategories.map((s) => (
+								<a href={`/blog/category/${c.slug}/${s.slug}/`}>{s.label}</a>
+							))}
+						</div>
 					))
 				}
 			</nav>
@@ -113,7 +128,7 @@ const posts = (await getCollection('blog'))
 						posts.map((post) => (
 							<li>
 								<div class="card-category">
-									<CategoryBadge category={post.data.category} />
+									<CategoryBadge category={post.data.category} subcategory={post.data.subcategory} />
 								</div>
 								<a href={`/blog/${post.id}/`}>
 									{post.data.heroImage && (

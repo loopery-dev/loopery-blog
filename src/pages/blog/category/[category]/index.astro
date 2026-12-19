@@ -1,0 +1,12 @@
+---
+import CategoryListing from '../../../../components/CategoryListing.astro';
+import { categoryStaticPaths } from '../../../../categoryPosts';
+
+export async function getStaticPaths() {
+	return categoryStaticPaths('ko');
+}
+
+const { category, posts } = Astro.props;
+---
+
+<CategoryListing lang="ko" category={category} posts={posts} />
