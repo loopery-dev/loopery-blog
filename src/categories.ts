@@ -62,10 +62,10 @@ export const CATEGORIES: CategoryMeta[] = [
 			{
 				slug: 'sw-engineering',
 				parent: 'tech',
-				label: 'SW 엔지니어링',
+				label: 'SW',
 				icon: '⚙️',
 				desc: 'Claude Code로 도구를 설계·빌드·배포하며 겪은 아키텍처 결정과 버그를 기록합니다.',
-				label_en: 'SW Engineering',
+				label_en: 'SW',
 				desc_en: 'Architecture decisions and bugs from designing, building, and shipping tools with Claude Code.',
 			},
 		],
