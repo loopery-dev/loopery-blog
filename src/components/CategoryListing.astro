@@ -1,12 +1,10 @@
 ---
 // 카테고리·서브카테고리 목록 페이지가 공유하는 본문.
 // src/pages/(en/)blog/category/[category]/index.astro 와 [subcategory].astro가 쓴다.
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseHead from './BaseHead.astro';
-import CategoryBadge from './CategoryBadge.astro';
+import PostList from './PostList.astro';
 import Footer from './Footer.astro';
-import FormattedDate from './FormattedDate.astro';
 import Header from './Header.astro';
 import {
 	categoryPath,
@@ -36,7 +34,6 @@ const desc = isEn ? current.desc_en : current.desc;
 const categoryLabel = isEn ? category.label_en : category.label;
 const siteTitle = isEn ? ui.siteTitle : SITE_TITLE;
 const blogHref = isEn ? '/en/blog' : '/blog';
-const postPrefix = isEn ? '/en/blog' : '/blog';
 const altHref = categoryPath(altLang, category.slug, subcategory?.slug);
 const allLabel = isEn ? 'All' : '전체';
 // 카테고리 페이지에서는 글마다 어느 서브카테고리인지 뱃지로 보여준다.
@@ -53,114 +50,58 @@ const showBadge = !subcategory;
 			hasTranslation={true}
 		/>
 		<style>
-			main {
-				width: 960px;
-			}
-			.category-header {
-				margin-bottom: 1.5em;
-			}
-			.category-header .icon {
-				font-size: 2em;
-				display: block;
-				margin-bottom: 0.2em;
-			}
-			.category-header .parent {
-				font-size: 0.9em;
-				font-weight: 700;
-				text-decoration: none;
-			}
-			.category-header h1 {
-				margin-top: 0.1em;
-			}
-			.category-header p {
-				color: rgb(var(--gray));
-			}
 			.back-link {
 				display: inline-block;
-				margin-bottom: 1.5em;
-				font-size: 0.9em;
+				margin: 0.5em 0 1.5em;
+				font-size: 0.85em;
+				color: rgb(var(--gray));
+				text-decoration: none;
+			}
+			.back-link:hover {
+				color: rgb(var(--black));
+			}
+			.category-header {
+				margin-bottom: 1.2em;
+			}
+			.category-header .parent {
+				display: inline-block;
+				margin-bottom: 0.3em;
+				font-size: 0.85em;
+				color: rgb(var(--gray));
+				text-decoration: none;
+			}
+			.category-header .parent:hover {
+				color: rgb(var(--black));
+			}
+			.category-header h1 {
+				margin: 0 0 0.3em;
+			}
+			.category-header p {
+				margin: 0;
+				color: rgb(var(--gray));
 			}
 			.sub-filter {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 0.6em;
+				gap: 0.3em 1.1em;
 				margin-bottom: 2em;
+				font-size: 0.9em;
 			}
 			.sub-filter a {
-				font-size: 0.8em;
-				font-weight: 500;
-				color: rgb(var(--gray-dark));
-				background: rgb(var(--gray-light));
-				padding: 0.4em 0.9em;
-				border-radius: 999px;
+				color: rgb(var(--gray));
 				text-decoration: none;
-				transition:
-					background 0.2s var(--ease),
-					color 0.2s var(--ease);
 			}
-			.sub-filter a:hover,
+			.sub-filter a:hover {
+				color: rgb(var(--black));
+			}
 			.sub-filter a[aria-current='page'] {
-				background: var(--accent-soft-strong);
-				color: var(--accent);
+				color: rgb(var(--black));
+				font-weight: 600;
+				text-decoration: underline;
+				text-decoration-color: rgba(255, 255, 255, 0.5);
 			}
 			.empty {
 				color: rgb(var(--gray));
-			}
-			.card-category {
-				display: block;
-				margin-bottom: 0.5rem;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 3rem 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.3s var(--ease);
-			}
-			ul li img {
-				display: block;
-				margin-bottom: 0.6rem;
-				border-radius: var(--radius-card);
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0.3em 0 0.15em;
-				color: rgb(var(--black));
-				font-size: 1.2em;
-				font-weight: 600;
-				line-height: 1.35;
-				letter-spacing: -0.015em;
-			}
-			.date {
-				margin: 0;
-				font-size: 0.85em;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: var(--accent);
-			}
-			ul a:hover img {
-				opacity: 0.85;
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
 			}
 		</style>
 	</head>
@@ -177,7 +118,6 @@ const showBadge = !subcategory;
 				{ui.backToAll}
 			</a>
 			<div class="category-header">
-				<span class="icon" aria-hidden="true">{current.icon}</span>
 				{
 					subcategory && (
 						<a class="parent" href={categoryPath(lang, category.slug)}>
@@ -185,7 +125,7 @@ const showBadge = !subcategory;
 						</a>
 					)
 				}
-				<h1>{label}</h1>
+				<h1>{current.icon} {label}</h1>
 				<p>{desc}</p>
 			</div>
 			<nav class="sub-filter" aria-label={isEn ? 'Subcategories' : '서브카테고리'}>
@@ -211,31 +151,7 @@ const showBadge = !subcategory;
 					posts.length === 0 ? (
 						<p class="empty">{ui.emptyCategory}</p>
 					) : (
-						<ul>
-							{posts.map((post) => (
-								<li>
-									{showBadge && post.data.subcategory && (
-										<div class="card-category">
-											<CategoryBadge
-												category={post.data.category}
-												subcategory={post.data.subcategory}
-												lang={lang}
-												compact
-											/>
-										</div>
-									)}
-									<a href={`${postPrefix}/${post.id}/`}>
-										{post.data.heroImage && (
-											<Image width={720} height={360} src={post.data.heroImage} alt="" />
-										)}
-										<h4 class="title">{post.data.title}</h4>
-										<p class="date">
-											<FormattedDate date={post.data.pubDate} />
-										</p>
-									</a>
-								</li>
-							))}
-						</ul>
+						<PostList posts={posts} lang={lang} category={showBadge ? 'sub' : 'none'} />
 					)
 				}
 			</section>

@@ -35,7 +35,9 @@
 	--hairline: rgba(255, 255, 255, 0.1);
 	--gray-gradient: var(--bg), var(--bg);
 	--box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 40px rgba(0, 0, 0, 0.55);
-	--radius-card: 18px;
+	--radius-card: 14px;
+	/* 글 위주 레이아웃의 본문 폭(Lee Robinson 블로그처럼 좁은 한 단) */
+	--content-width: 640px;
 	--ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 html {
@@ -57,8 +59,8 @@ body {
 	/* 한국어가 단어 중간(예: "코/인")에서 줄바꿈되지 않게 한다. */
 	word-break: keep-all;
 	color: rgb(var(--gray-dark));
-	font-size: 19px;
-	line-height: 1.75;
+	font-size: 17px;
+	line-height: 1.8;
 	letter-spacing: -0.005em;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -69,10 +71,10 @@ body {
 	color: #fff;
 }
 main {
-	width: 720px;
+	width: var(--content-width);
 	max-width: calc(100% - 2em);
 	margin: auto;
-	padding: 3.5em 1em 4em;
+	padding: 2.5em 1em 5em;
 }
 h1,
 h2,
@@ -87,18 +89,18 @@ h6 {
 	letter-spacing: -0.02em;
 }
 h1 {
-	font-size: clamp(1.8em, 5.5vw, 2.6em);
-	letter-spacing: -0.03em;
-	line-height: 1.12;
+	font-size: clamp(1.6em, 5vw, 2em);
+	letter-spacing: -0.025em;
+	line-height: 1.25;
 }
 h2 {
-	font-size: clamp(1.35em, 4vw, 1.75em);
+	font-size: 1.35em;
 }
 h3 {
-	font-size: clamp(1.2em, 3.2vw, 1.4em);
+	font-size: 1.15em;
 }
 h4 {
-	font-size: clamp(1.1em, 2.6vw, 1.2em);
+	font-size: 1.05em;
 }
 h5 {
 	font-size: 1.05em;
@@ -108,14 +110,20 @@ b {
 	font-weight: 700;
 	color: rgb(var(--black));
 }
+/* 링크는 글자색 그대로 두고 옅은 밑줄로만 표시한다. 마우스를 올리면 밑줄이 진해진다. */
 a {
-	color: var(--accent);
+	color: rgb(var(--black));
+	text-decoration: underline;
+	text-decoration-color: rgba(255, 255, 255, 0.3);
 	text-decoration-thickness: 1px;
-	text-underline-offset: 0.2em;
-	transition: color 0.2s var(--ease);
+	text-underline-offset: 0.22em;
+	transition:
+		color 0.2s var(--ease),
+		text-decoration-color 0.2s var(--ease);
 }
 a:hover {
-	color: #4da9ff;
+	color: #fff;
+	text-decoration-color: rgba(255, 255, 255, 0.85);
 }
 a:focus-visible,
 button:focus-visible,
@@ -199,11 +207,9 @@ pre > code {
 }
 blockquote {
 	margin: 1.5em 0;
-	padding: 1em 1.3em;
-	border-left: 3px solid var(--accent);
-	border-radius: 0 12px 12px 0;
-	background: var(--surface);
-	font-size: 0.9em;
+	padding: 0.1em 0 0.1em 1.1em;
+	border-left: 2px solid rgba(255, 255, 255, 0.25);
+	color: rgb(var(--gray));
 }
 blockquote > :first-child {
 	margin-top: 0;
@@ -220,7 +226,7 @@ hr {
 }
 /* 본문 제목: 위쪽 여백으로 섹션 경계를 만든다(기본값은 위 여백 0이라 문단에 붙었다). */
 .prose h2 {
-	margin: 2.6em 0 0.7em;
+	margin: 2.4em 0 0.6em;
 }
 .prose h3 {
 	margin: 1.9em 0 0.5em;
@@ -259,7 +265,7 @@ hr {
 }
 @media (max-width: 720px) {
 	body {
-		font-size: 17px;
+		font-size: 16px;
 	}
 	main {
 		padding: 1.5em 1em 3em;

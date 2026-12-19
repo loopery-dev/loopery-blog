@@ -1,0 +1,139 @@
+---
+// 홈 본문(한/영 공용). 글 위주 미니멀 레이아웃: 이름 → 한 줄 소개 → 주제 → 최근 글.
+import { getCollection } from 'astro:content';
+import PostList from './PostList.astro';
+import { CATEGORIES, categoryPath } from '../categories';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const ui = t(lang);
+const blogHref = isEn ? '/en/blog' : '/blog';
+
+const posts = (await getCollection(isEn ? 'blogEn' : 'blog'))
+	.filter((post) => !post.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 6);
+
+const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
+---
+
+<section class="intro">
+	<h1>🔁 Looper</h1>
+	<p class="tagline">{ui.heroTagline}</p>
+	<p class="stack">{stack.join(' · ')}</p>
+</section>
+
+<section class="topics">
+	<h2>{ui.topicsTitle}</h2>
+	<div class="topic-grid">
+		{
+			CATEGORIES.map((c) => (
+				<div class="topic">
+					<a class="topic-name" href={categoryPath(lang, c.slug)}>
+						{c.icon} {isEn ? c.label_en : c.label}
+					</a>
+					<p class="topic-desc">{isEn ? c.desc_en : c.desc}</p>
+					<ul>
+						{c.subcategories.map((s) => (
+							<li>
+								<a href={categoryPath(lang, c.slug, s.slug)}>{isEn ? s.label_en : s.label}</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+	</div>
+</section>
+
+{
+	posts.length > 0 && (
+		<section class="recent">
+			<h2>{ui.recentPosts}</h2>
+			<PostList posts={posts} lang={lang} category="none" />
+			<a class="more" href={blogHref}>
+				{ui.viewAllPosts}
+			</a>
+		</section>
+	)
+}
+
+<style>
+	section {
+		margin-bottom: 3.5em;
+	}
+	.intro {
+		padding-top: 1.5em;
+	}
+	.intro h1 {
+		margin: 0 0 0.6em;
+		font-size: clamp(1.9em, 6vw, 2.4em);
+		letter-spacing: -0.03em;
+	}
+	.tagline {
+		margin: 0 0 0.5em;
+		font-size: 1.1em;
+		color: rgb(var(--gray-dark));
+	}
+	.stack {
+		margin: 0;
+		font-size: 0.85em;
+		color: rgb(var(--gray));
+	}
+	h2 {
+		margin: 0 0 1em;
+		font-size: 1.15em;
+		font-weight: 600;
+	}
+	.topic-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1.5em 2em;
+	}
+	.topic-name {
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.topic-desc {
+		margin: 0.3em 0 0.6em;
+		font-size: 0.85em;
+		line-height: 1.6;
+		color: rgb(var(--gray));
+	}
+	.topic ul {
+		margin: 0;
+		padding-left: 1.1em;
+		list-style: square;
+	}
+	.topic li {
+		margin: 0.2em 0;
+		font-size: 0.95em;
+	}
+	.topic li::marker {
+		color: rgb(var(--gray));
+	}
+	.topic li a {
+		color: rgb(var(--gray-dark));
+	}
+	.more {
+		display: inline-block;
+		margin-top: 1.2em;
+		font-size: 0.9em;
+		color: rgb(var(--gray));
+		text-decoration: none;
+	}
+	.more:hover {
+		color: rgb(var(--black));
+	}
+	@media (max-width: 720px) {
+		.topic-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

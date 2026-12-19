@@ -1,0 +1,91 @@
+---
+// 글 목록을 "제목 ··· 날짜" 한 줄씩, 얇은 구분선으로 나열한다(글 위주 미니멀 레이아웃).
+// 홈의 최근 글, 블로그 전체 목록, 카테고리 목록이 같이 쓴다.
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import { getCategory, getSubcategory } from '../categories';
+import type { Lang } from '../i18n/utils';
+
+interface Props {
+	posts: (CollectionEntry<'blog'> | CollectionEntry<'blogEn'>)[];
+	lang?: Lang;
+	/** 'full'이면 "카테고리 · 서브카테고리", 'sub'면 서브카테고리 이름만, 'none'이면 숨김 */
+	category?: 'full' | 'sub' | 'none';
+}
+
+const { posts, lang = 'ko', category = 'full' } = Astro.props;
+const isEn = lang === 'en';
+const prefix = isEn ? '/en/blog' : '/blog';
+
+function categoryText(post: Props['posts'][number]) {
+	if (category === 'none') return undefined;
+	const meta = getCategory(post.data.category);
+	const sub = getSubcategory(post.data.subcategory);
+	const catLabel = meta && (isEn ? meta.label_en : meta.label);
+	const subLabel = sub && (isEn ? sub.label_en : sub.label);
+	if (category === 'sub') return subLabel;
+	return subLabel ? `${catLabel} · ${subLabel}` : catLabel;
+}
+---
+
+<ul class="post-list">
+	{
+		posts.map((post) => {
+			const cat = categoryText(post);
+			return (
+				<li>
+					<a href={`${prefix}/${post.id}/`}>
+						<span class="title">{post.data.title}</span>
+						<span class="meta">
+							{cat && <span class="cat">{cat}</span>}
+							<FormattedDate date={post.data.pubDate} />
+						</span>
+					</a>
+				</li>
+			);
+		})
+	}
+</ul>
+
+<style>
+	.post-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--hairline);
+	}
+	li {
+		margin: 0;
+		border-bottom: 1px solid var(--hairline);
+	}
+	a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1.5em;
+		padding: 0.85em 0;
+		text-decoration: none;
+		color: rgb(var(--gray-dark));
+	}
+	a:hover {
+		color: #fff;
+	}
+	.title {
+		line-height: 1.5;
+	}
+	.meta {
+		flex-shrink: 0;
+		display: flex;
+		gap: 0.7em;
+		font-size: 0.82em;
+		color: rgb(var(--gray));
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	@media (max-width: 720px) {
+		a {
+			flex-direction: column;
+			gap: 0.15em;
+		}
+	}
+</style>

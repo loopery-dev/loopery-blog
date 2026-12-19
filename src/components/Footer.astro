@@ -54,15 +54,18 @@ const ui = t(lang);
 </footer>
 <style>
 	footer {
-		padding: 2.5em 1em 5em 1em;
-		background: var(--surface);
+		width: var(--content-width);
+		max-width: calc(100% - 2em);
+		margin: 0 auto;
+		padding: 2em 1em 4em;
+		box-sizing: border-box;
 		border-top: 1px solid var(--hairline);
 		color: rgb(var(--gray));
-		font-size: 0.75em;
-		text-align: center;
-	}
-	.footer-links {
-		margin-top: 0.6em;
+		font-size: 0.8em;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6em 1.2em;
 	}
 	.footer-links a {
 		color: rgb(var(--gray));
@@ -70,21 +73,19 @@ const ui = t(lang);
 	}
 	.footer-links a:hover {
 		color: rgb(var(--black));
-		text-decoration: underline;
 	}
 	.social-links {
 		display: flex;
-		justify-content: center;
-		gap: 1.2em;
-		margin-top: 1.2em;
+		gap: 0.9em;
+		margin-left: auto;
 	}
 	.social-links a {
 		text-decoration: none;
 		color: rgb(var(--gray));
 	}
 	.social-links svg {
-		width: 22px;
-		height: 22px;
+		width: 18px;
+		height: 18px;
 	}
 	.social-links a:hover {
 		color: rgb(var(--black));

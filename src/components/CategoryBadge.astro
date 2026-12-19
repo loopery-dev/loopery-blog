@@ -17,34 +17,24 @@ const isEn = lang === 'en';
 const catLabel = meta && (isEn ? meta.label_en : meta.label);
 const subLabel = sub && (isEn ? sub.label_en : sub.label);
 const text = sub ? (compact ? subLabel : `${catLabel} · ${subLabel}`) : catLabel;
-const icon = sub ? sub.icon : meta?.icon;
 ---
 
 {
 	meta && (
 		<a class="category-badge" href={categoryPath(lang, meta.slug, sub?.slug)}>
-			<span aria-hidden="true">{icon}</span>
 			{text}
 		</a>
 	)
 }
 
 <style>
+	/* 메타 줄 안에 들어가는 작은 텍스트 링크. 아이콘 없이 "카테고리 · 서브카테고리"만 보인다. */
 	.category-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35em;
-		font-size: 0.78em;
-		font-weight: 600;
-		color: var(--accent);
-		background: var(--accent-soft);
-		padding: 0.3em 0.8em;
-		border-radius: 999px;
+		color: rgb(var(--gray));
 		text-decoration: none;
-		transition: background 0.2s ease;
+		transition: color 0.2s var(--ease);
 	}
 	.category-badge:hover {
-		background: var(--accent-soft-strong);
-		color: var(--accent);
+		color: rgb(var(--black));
 	}
 </style>
