@@ -38,20 +38,22 @@ const posts = (await getCollection('blogEn'))
 			}
 			.category-filter a.filter-top {
 				color: var(--accent);
-				background: rgba(35, 55, 255, 0.08);
+				background: var(--accent-soft);
 			}
 			.category-filter a {
-				font-size: 0.85em;
-				font-weight: 700;
+				font-size: 0.8em;
+				font-weight: 500;
 				color: rgb(var(--gray-dark));
 				background: rgb(var(--gray-light));
 				padding: 0.4em 0.9em;
 				border-radius: 999px;
 				text-decoration: none;
-				transition: background 0.2s ease;
+				transition:
+					background 0.2s var(--ease),
+					color 0.2s var(--ease);
 			}
 			.category-filter a:hover {
-				background: rgba(35, 55, 255, 0.16);
+				background: var(--accent-soft-strong);
 				color: var(--accent);
 			}
 			.card-category {
@@ -61,7 +63,7 @@ const posts = (await getCollection('blogEn'))
 			ul {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 2rem;
+				gap: 3rem 2rem;
 				list-style-type: none;
 				margin: 0;
 				padding: 0;
@@ -71,30 +73,35 @@ const posts = (await getCollection('blogEn'))
 			}
 			ul li * {
 				text-decoration: none;
-				transition: 0.2s ease;
+				transition: 0.3s var(--ease);
 			}
 			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
+				display: block;
+				margin-bottom: 0.6rem;
+				border-radius: var(--radius-card);
 			}
 			ul li a {
 				display: block;
 			}
 			.title {
-				margin: 0;
+				margin: 0.3em 0 0.15em;
 				color: rgb(var(--black));
-				line-height: 1;
+				font-size: 1.2em;
+				font-weight: 600;
+				line-height: 1.35;
+				letter-spacing: -0.015em;
 			}
 			.date {
 				margin: 0;
+				font-size: 0.85em;
 				color: rgb(var(--gray));
 			}
 			ul li a:hover h4,
 			ul li a:hover .date {
-				color: rgb(var(--accent));
+				color: var(--accent);
 			}
 			ul a:hover img {
-				box-shadow: var(--box-shadow);
+				opacity: 0.85;
 			}
 			@media (max-width: 720px) {
 				ul {

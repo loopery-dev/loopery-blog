@@ -6,7 +6,6 @@ import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
 import { getAltPath, type Lang } from '../i18n/utils';
-import { Font } from 'astro:assets';
 
 interface Props {
 	title: string;
@@ -101,9 +100,11 @@ const enURL = lang === 'en' ? canonicalURL : altURL;
 <meta name="generator" content={Astro.generator} />
 <meta name="naver-site-verification" content="dca089ff71694229d448670466bfd3df11569643" />
 
-<Font cssVariable="--font-atkinson" preload />
-<!-- Atkinson에는 한글 글리프가 없어서 한글이 OS 기본 폰트로 떨어지고, 숫자만 Atkinson으로
-     나와 섞여 보였다. 한/영/숫자를 한 폰트로 맞추려고 Pretendard(동적 서브셋)를 앞에 둔다. -->
+<!-- 다크 모드가 기본이다. 브라우저 UI(주소창, 스크롤바, 폼)도 어둡게 맞춘다. -->
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#000000" />
+<!-- 한/영/숫자를 한 폰트로 맞추려고 Pretendard(동적 서브셋)를 쓴다. 애플 시스템 폰트와
+     결이 비슷해서 다크·애플풍 디자인과도 어울린다. (예전 Atkinson은 한글이 없어 뺐다) -->
 <link
 	rel="stylesheet"
 	href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"

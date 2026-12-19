@@ -22,46 +22,51 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 	<head>
 		<BaseHead title={ui.siteTitle} description={ui.siteDescription} lang="en" hasTranslation={true} />
 		<style>
+			main {
+				width: 1024px;
+			}
 			.hero {
 				text-align: center;
-				padding: 4em 1em 3em;
+				padding: 5em 1em 4em;
 			}
 			.hero .eyebrow {
 				display: inline-block;
-				font-size: 0.85em;
-				font-weight: 700;
-				letter-spacing: 0.06em;
+				font-size: 0.8em;
+				font-weight: 600;
+				letter-spacing: 0.04em;
 				color: var(--accent);
-				background: rgba(35, 55, 255, 0.08);
-				padding: 0.35em 0.9em;
-				border-radius: 999px;
-				margin-bottom: 1.2em;
+				margin-bottom: 0.9em;
 			}
 			.hero h1 {
-				margin: 0 0 0.4em;
-				line-height: 1.15;
+				margin: 0 0 0.35em;
+				font-size: clamp(2.6em, 9vw, 4.4em);
+				line-height: 1.05;
+				letter-spacing: -0.04em;
 			}
 			.hero p.tagline {
 				max-width: 640px;
-				margin: 0 auto 1.6em;
+				margin: 0 auto 2em;
 				color: rgb(var(--gray));
-				font-size: 1.15em;
+				font-size: clamp(1.15em, 2.6vw, 1.4em);
+				line-height: 1.45;
+				letter-spacing: -0.015em;
 			}
 			.hero .cta {
 				display: inline-flex;
 				align-items: center;
 				gap: 0.4em;
-				background: var(--accent);
-				color: white;
+				background: var(--accent-fill);
+				color: #fff;
 				text-decoration: none;
-				padding: 0.75em 1.5em;
+				padding: 0.7em 1.4em;
 				border-radius: 999px;
-				font-weight: 700;
-				transition: background 0.2s ease;
+				font-size: 0.9em;
+				font-weight: 500;
+				transition: background 0.2s var(--ease);
 			}
 			.hero .cta:hover {
-				background: var(--accent-dark);
-				color: white;
+				background: var(--accent-fill-hover);
+				color: #fff;
 			}
 			.stack {
 				display: flex;
@@ -71,18 +76,20 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 				margin-top: 2em;
 			}
 			.stack span {
-				font-size: 0.8em;
+				font-size: 0.75em;
 				color: rgb(var(--gray));
-				border: 1px solid rgb(var(--gray-light));
+				border: 1px solid var(--hairline);
 				padding: 0.3em 0.8em;
 				border-radius: 999px;
 			}
 			section.topics {
-				padding: 1em 1em 3em;
+				padding: 2em 1em 4em;
 			}
 			.topics h2 {
 				text-align: center;
-				margin-bottom: 1.2em;
+				margin-bottom: 1.4em;
+				font-size: clamp(1.6em, 4.5vw, 2.4em);
+				letter-spacing: -0.03em;
 			}
 			.topic-grid {
 				display: grid;
@@ -93,18 +100,17 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 			}
 			.topic-card {
 				display: block;
-				background: white;
-				border: 1px solid rgb(var(--gray-light));
-				border-radius: 14px;
-				padding: 1.5em;
+				background: var(--surface);
+				border-radius: var(--radius-card);
+				padding: 2em 1.8em;
 				text-decoration: none;
 				transition:
-					transform 0.2s ease,
-					box-shadow 0.2s ease;
+					transform 0.35s var(--ease),
+					background 0.35s var(--ease);
 			}
 			.topic-card:hover {
-				transform: translateY(-3px);
-				box-shadow: var(--box-shadow);
+				transform: scale(1.015);
+				background: var(--surface-hover);
 				color: inherit;
 			}
 			.topic-card .icon {
@@ -114,7 +120,7 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 			}
 			.topic-card h3 {
 				margin: 0 0 0.4em;
-				font-size: 1.15em;
+				font-size: 1.4em;
 				color: rgb(var(--black));
 			}
 			.topic-card p {
@@ -135,17 +141,19 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 				margin-top: 1em;
 			}
 			.topic-subs a {
-				font-size: 0.85em;
-				font-weight: 700;
+				font-size: 0.8em;
+				font-weight: 500;
 				color: rgb(var(--gray-dark));
 				background: rgb(var(--gray-light));
 				padding: 0.3em 0.8em;
 				border-radius: 999px;
 				text-decoration: none;
-				transition: background 0.2s ease;
+				transition:
+					background 0.2s var(--ease),
+					color 0.2s var(--ease);
 			}
 			.topic-subs a:hover {
-				background: rgba(35, 55, 255, 0.16);
+				background: var(--accent-soft-strong);
 				color: var(--accent);
 			}
 			section.recent {
@@ -154,20 +162,23 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 				padding: 2em 1em 4em;
 			}
 			section.recent h2 {
-				margin-bottom: 1em;
+				margin-bottom: 0.8em;
+				font-size: clamp(1.6em, 4.5vw, 2.4em);
+				letter-spacing: -0.03em;
 			}
 			.post-row {
 				display: flex;
 				justify-content: space-between;
 				align-items: baseline;
 				gap: 1em;
-				padding: 1em 0;
-				border-bottom: 1px solid rgb(var(--gray-light));
+				padding: 1.1em 0;
+				border-bottom: 1px solid var(--hairline);
 				text-decoration: none;
 			}
 			.post-row .post-title {
 				color: rgb(var(--black));
-				font-weight: 700;
+				font-weight: 600;
+				transition: color 0.2s var(--ease);
 			}
 			.post-row:hover .post-title {
 				color: var(--accent);
@@ -184,7 +195,7 @@ const stack = ['Claude Code', 'Obsidian', 'Astro', 'Vercel', 'GitHub'];
 			}
 			@media (max-width: 720px) {
 				.hero {
-					padding: 2.5em 1em 2em;
+					padding: 3em 0.5em 2.5em;
 				}
 				.topic-grid {
 					grid-template-columns: 1fr;
