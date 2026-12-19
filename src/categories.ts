@@ -18,6 +18,7 @@ export const SUBCATEGORY_SLUGS = [
 	'sw-engineering',
 	'stocks',
 	'real-estate',
+	'asset-management',
 ] as const;
 
 export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
@@ -83,9 +84,9 @@ export const CATEGORIES: CategoryMeta[] = [
 		slug: 'finance',
 		label: '재테크',
 		icon: '💰',
-		desc: '주식·부동산 등 자산을 불리고 지키는 방법을 정리합니다.',
+		desc: '주식·부동산·자산관리 등 자산을 불리고 지키는 방법을 정리합니다.',
 		label_en: 'Personal Finance',
-		desc_en: 'Growing and protecting wealth — stocks, real estate, and more.',
+		desc_en: 'Growing and protecting wealth — stocks, real estate, and asset management.',
 		subcategories: [
 			{
 				slug: 'stocks',
@@ -104,6 +105,15 @@ export const CATEGORIES: CategoryMeta[] = [
 				desc: '내 집 마련과 부동산 투자를 정리합니다.',
 				label_en: 'Real Estate',
 				desc_en: 'Buying a home and investing in real estate.',
+			},
+			{
+				slug: 'asset-management',
+				parent: 'finance',
+				label: '자산관리',
+				icon: '🧮',
+				desc: '절세 계좌, 자산배분, 환율·금리 같은 경제 흐름까지 돈을 굴리는 큰 그림을 정리합니다.',
+				label_en: 'Asset Management',
+				desc_en: 'Tax-advantaged accounts, asset allocation, and the macro picture — FX, rates — behind it.',
 			},
 		],
 	},
