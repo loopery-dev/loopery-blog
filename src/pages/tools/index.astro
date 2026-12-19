@@ -81,14 +81,15 @@ const TOOLS = [
 		gap: 1.2em;
 	}
 	.tools li {
-		border: 1px solid rgb(var(--gray-light));
-		border-radius: 12px;
-		background: #fff;
-		transition: box-shadow 0.2s ease, transform 0.2s ease;
+		border-radius: var(--radius-card);
+		background: var(--surface);
+		transition:
+			background 0.35s var(--ease),
+			transform 0.35s var(--ease);
 	}
 	.tools li.live:hover {
-		box-shadow: var(--box-shadow);
-		transform: translateY(-2px);
+		background: var(--surface-hover);
+		transform: scale(1.01);
 	}
 	.tools li.soon {
 		opacity: 0.6;
@@ -97,7 +98,7 @@ const TOOLS = [
 	.tools .inner {
 		display: flex;
 		gap: 1.2em;
-		padding: 1.5em;
+		padding: 1.8em;
 		text-decoration: none;
 		color: inherit;
 	}
@@ -108,7 +109,7 @@ const TOOLS = [
 	.body h2 {
 		margin: 0 0 0.4em;
 		font-size: 1.15em;
-		color: var(--black);
+		color: rgb(var(--black));
 	}
 	.body p {
 		margin: 0 0 0.8em;
@@ -133,7 +134,7 @@ const TOOLS = [
 	.tag {
 		font-size: 0.78em;
 		color: rgb(var(--gray-dark));
-		background: rgba(var(--gray-light), 0.7);
+		background: rgba(255, 255, 255, 0.08);
 		padding: 0.25em 0.6em;
 		border-radius: 6px;
 	}

@@ -70,8 +70,7 @@ const viewSlug = slug && (lang === 'en' ? `en-${slug}` : slug);
 			.hero-image img {
 				display: block;
 				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				border-radius: var(--radius-card);
 			}
 			.prose {
 				width: 720px;
@@ -81,8 +80,8 @@ const viewSlug = slug && (lang === 'en' ? `en-${slug}` : slug);
 				color: rgb(var(--gray-dark));
 			}
 			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
+				margin-bottom: 1.5em;
+				padding: 1.5em 0 0.5em;
 				text-align: center;
 				line-height: 1;
 			}
@@ -90,10 +89,15 @@ const viewSlug = slug && (lang === 'en' ? `en-${slug}` : slug);
 				margin-bottom: 0.8em;
 			}
 			.title h1 {
-				margin: 0 0 0.5em 0;
+				margin: 0 0 0.8em 0;
+				font-size: clamp(2em, 6vw, 3em);
+				letter-spacing: -0.035em;
+				line-height: 1.12;
 			}
 			.date {
-				margin-bottom: 0.5em;
+				margin-bottom: 0.9em;
+				font-size: 0.85em;
+				line-height: 1.5;
 				color: rgb(var(--gray));
 			}
 			.date :global(.view-counter) {

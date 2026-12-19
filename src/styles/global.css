@@ -4,40 +4,75 @@
   License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
  */
 
+/*
+  다크 모드 기본 + 애플 제품 페이지 느낌의 톤(2026-12).
+  - 배경은 거의 검정, 카드는 한 단계 밝은 회색(--surface)으로 띄운다.
+  - 강조색은 다크 배경에서 대비가 나오는 밝은 파랑 하나만 쓴다.
+  - 기존 컴포넌트가 쓰던 변수 이름(--black, --gray, --gray-dark, --gray-light)은
+    "역할" 그대로 유지하고 값만 다크용으로 바꿨다.
+      --black      : 가장 강한 글자(제목)
+      --gray-dark  : 본문 글자
+      --gray       : 보조 글자(날짜, 설명)
+      --gray-light : 구분선, 칩/코드 배경
+    (RGB 세 값만 담는 변수라 rgb(var(--x)) 형태로 써야 한다.)
+ */
 :root {
-	--accent: #2337ff;
-	--accent-dark: #000d8a;
-	--black: 15, 18, 25;
-	--gray: 96, 115, 159;
-	--gray-light: 229, 233, 240;
-	--gray-dark: 34, 41, 57;
-	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
-	--box-shadow:
-		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-		0 16px 32px rgba(var(--gray), 33%);
+	color-scheme: dark;
+	--bg: #000;
+	--surface: #161617;
+	--surface-hover: #1f1f21;
+	--accent: #2997ff;
+	--accent-dark: #0071e3;
+	/* 흰 글자를 얹는 버튼 배경(흰 글자 대비 4.5:1 이상) */
+	--accent-fill: #0071e3;
+	--accent-fill-hover: #0077ed;
+	--accent-soft: rgba(41, 151, 255, 0.14);
+	--accent-soft-strong: rgba(41, 151, 255, 0.24);
+	--black: 245, 245, 247;
+	--gray: 161, 161, 166;
+	--gray-light: 44, 44, 46;
+	--gray-dark: 214, 214, 219;
+	--hairline: rgba(255, 255, 255, 0.1);
+	--gray-gradient: var(--bg), var(--bg);
+	--box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 40px rgba(0, 0, 0, 0.55);
+	--radius-card: 18px;
+	--ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+html {
+	background: var(--bg);
+	-webkit-text-size-adjust: 100%;
 }
 body {
+	/* 애플 시스템 폰트와 결이 같은 Pretendard를 한/영/숫자 공통으로 쓴다.
+	   (Pretendard가 없으면 macOS/iOS 시스템 폰트, 그다음 Windows 기본으로 떨어진다) */
 	font-family:
-		'Pretendard Variable', Pretendard, var(--font-atkinson), -apple-system, 'Apple SD Gothic Neo',
-		'Malgun Gothic', sans-serif;
+		'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+		'Segoe UI', 'Malgun Gothic', sans-serif;
 	margin: 0;
 	padding: 0;
 	text-align: left;
-	background: linear-gradient(var(--gray-gradient)) no-repeat;
-	background-size: 100% 600px;
+	background: var(--bg);
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	/* 한국어가 단어 중간(예: "코/인")에서 줄바꿈되지 않게 한다. */
 	word-break: keep-all;
 	color: rgb(var(--gray-dark));
-	font-size: 20px;
-	line-height: 1.7;
+	font-size: 19px;
+	line-height: 1.75;
+	letter-spacing: -0.005em;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+::selection {
+	background: rgba(41, 151, 255, 0.35);
+	color: #fff;
 }
 main {
 	width: 720px;
 	max-width: calc(100% - 2em);
 	margin: auto;
-	padding: 3em 1em;
+	padding: 3.5em 1em 4em;
 }
 h1,
 h2,
@@ -47,32 +82,49 @@ h5,
 h6 {
 	margin: 0 0 0.5rem 0;
 	color: rgb(var(--black));
+	font-weight: 700;
 	line-height: 1.2;
+	letter-spacing: -0.02em;
 }
 h1 {
-	font-size: clamp(1.6em, 5vw, 2.2em);
+	font-size: clamp(1.8em, 5.5vw, 2.6em);
+	letter-spacing: -0.03em;
+	line-height: 1.12;
 }
 h2 {
 	font-size: clamp(1.35em, 4vw, 1.75em);
 }
 h3 {
-	font-size: clamp(1.2em, 3.2vw, 1.45em);
+	font-size: clamp(1.2em, 3.2vw, 1.4em);
 }
 h4 {
-	font-size: clamp(1.1em, 2.6vw, 1.25em);
+	font-size: clamp(1.1em, 2.6vw, 1.2em);
 }
 h5 {
-	font-size: 1.1em;
+	font-size: 1.05em;
 }
 strong,
 b {
 	font-weight: 700;
+	color: rgb(var(--black));
 }
 a {
 	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition: color 0.2s var(--ease);
 }
 a:hover {
-	color: var(--accent);
+	color: #4da9ff;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 4px;
 }
 p {
 	margin-bottom: 1em;
@@ -81,8 +133,15 @@ textarea {
 	width: 100%;
 	font-size: 16px;
 }
-input {
+input,
+select,
+textarea {
+	font-family: inherit;
 	font-size: 16px;
+	color: rgb(var(--black));
+	background: rgb(28, 28, 30);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 10px;
 }
 table {
 	width: 100%;
@@ -93,16 +152,16 @@ table {
 }
 th,
 td {
-	padding: 0.55em 0.75em;
+	padding: 0.6em 0.75em;
 	text-align: left;
 	vertical-align: top;
-	border-bottom: 1px solid rgb(var(--gray-light));
+	border-bottom: 1px solid var(--hairline);
 }
 th {
 	font-size: 0.9em;
-	font-weight: 700;
+	font-weight: 600;
 	color: rgb(var(--gray));
-	border-bottom: 2px solid rgb(var(--gray-dark));
+	border-bottom: 1px solid rgba(255, 255, 255, 0.28);
 }
 /* 마크다운 표의 `---:`(오른쪽 정렬) 열은 숫자 열이다. 자릿수를 맞춘다. */
 th[style*='right'],
@@ -113,30 +172,37 @@ td[style*='right'] {
 img {
 	max-width: 100%;
 	height: auto;
-	border-radius: 8px;
+	border-radius: 12px;
 }
 code {
-	padding: 2px 5px;
-	background-color: rgb(var(--gray-light));
-	border-radius: 2px;
+	padding: 0.15em 0.4em;
+	font-family: 'SF Mono', ui-monospace, Menlo, Consolas, 'D2Coding', monospace;
+	font-size: 0.86em;
+	color: rgb(var(--black));
+	background-color: rgba(255, 255, 255, 0.1);
+	border-radius: 6px;
 }
 pre {
-	padding: 1.5em;
-	border-radius: 8px;
+	padding: 1.3em 1.5em;
+	border-radius: 14px;
+	border: 1px solid var(--hairline);
 	overflow-x: auto;
 	max-width: 100%;
 	box-sizing: border-box;
+	font-size: 0.85em;
+	line-height: 1.6;
 }
 pre > code {
 	all: unset;
+	font-family: 'SF Mono', ui-monospace, Menlo, Consolas, 'D2Coding', monospace;
 	white-space: pre;
 }
 blockquote {
 	margin: 1.5em 0;
-	padding: 0.9em 1.2em;
+	padding: 1em 1.3em;
 	border-left: 3px solid var(--accent);
-	border-radius: 0 6px 6px 0;
-	background: rgba(var(--gray-light), 55%);
+	border-radius: 0 12px 12px 0;
+	background: var(--surface);
 	font-size: 0.9em;
 }
 blockquote > :first-child {
@@ -147,17 +213,17 @@ blockquote > :last-child {
 }
 hr {
 	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
+	border-top: 1px solid var(--hairline);
 }
 .prose > hr {
 	margin: 2.5em 0;
 }
 /* 본문 제목: 위쪽 여백으로 섹션 경계를 만든다(기본값은 위 여백 0이라 문단에 붙었다). */
 .prose h2 {
-	margin: 2.4em 0 0.6em;
+	margin: 2.6em 0 0.7em;
 }
 .prose h3 {
-	margin: 1.8em 0 0.5em;
+	margin: 1.9em 0 0.5em;
 }
 .prose hr + h2,
 .prose .title + h2 {
@@ -167,10 +233,13 @@ hr {
 	margin-top: 0.8em;
 }
 .prose p {
-	margin: 0 0 1.2em;
+	margin: 0 0 1.25em;
 }
 .prose li {
-	margin: 0.25em 0;
+	margin: 0.3em 0;
+}
+.prose li::marker {
+	color: rgb(var(--gray));
 }
 /* GFM 체크리스트: 불릿과 체크박스가 겹쳐 나오지 않게 */
 .contains-task-list {
@@ -179,20 +248,21 @@ hr {
 }
 .task-list-item input {
 	margin: 0 0.5em 0 0;
+	accent-color: var(--accent);
 }
-/* 등락 표기 (국내 관례: 상승 빨강, 하락 파랑) */
+/* 등락 표기 (국내 관례: 상승 빨강, 하락 파랑) — 다크 배경에서 읽히는 밝기 */
 .num-up {
-	color: #c53a2f;
+	color: #ff6961;
 }
 .num-down {
-	color: #2358a8;
+	color: #6cb4ff;
 }
 @media (max-width: 720px) {
 	body {
-		font-size: 18px;
+		font-size: 17px;
 	}
 	main {
-		padding: 1em;
+		padding: 1.5em 1em 3em;
 	}
 	/* 좁은 화면에서만 표를 블록으로 바꿔 가로 스크롤을 허용한다.
 	   (넓은 화면에서도 block이면 표가 본문 폭을 채우지 못하고 내용 폭으로 쪼그라든다) */
@@ -200,6 +270,14 @@ hr {
 		display: block;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
 	}
 }
 

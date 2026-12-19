@@ -54,32 +54,39 @@ const ui = t(lang);
 </footer>
 <style>
 	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		padding: 2.5em 1em 5em 1em;
+		background: var(--surface);
+		border-top: 1px solid var(--hairline);
 		color: rgb(var(--gray));
+		font-size: 0.75em;
 		text-align: center;
 	}
 	.footer-links {
-		margin-top: 0.5em;
+		margin-top: 0.6em;
 	}
 	.footer-links a {
 		color: rgb(var(--gray));
-		text-decoration: underline;
+		text-decoration: none;
 	}
 	.footer-links a:hover {
-		color: rgb(var(--gray-dark));
+		color: rgb(var(--black));
+		text-decoration: underline;
 	}
 	.social-links {
 		display: flex;
 		justify-content: center;
-		gap: 1em;
-		margin-top: 1em;
+		gap: 1.2em;
+		margin-top: 1.2em;
 	}
 	.social-links a {
 		text-decoration: none;
 		color: rgb(var(--gray));
 	}
+	.social-links svg {
+		width: 22px;
+		height: 22px;
+	}
 	.social-links a:hover {
-		color: rgb(var(--gray-dark));
+		color: rgb(var(--black));
 	}
 </style>
