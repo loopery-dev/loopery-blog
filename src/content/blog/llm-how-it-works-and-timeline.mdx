@@ -1,0 +1,124 @@
+---
+title: "LLM은 어떻게 작동하고, 2020년 이후 무엇이 바뀌었을까"
+description: "트랜스포머와 다음 토큰 예측의 핵심 원리부터 2020년 GPT-3, 2022년 ChatGPT, 2024년 추론 모델, 2025~2026년 에이전트 생태계와 목적별 모델 분화까지 공식 논문과 발표 기준으로 정리했다."
+pubDate: 2026-12-23
+category: "ai-automation"
+tags: ["LLM", "Transformer", "AI", "Agents", "Timeline"]
+lang: "kr"
+draft: false
+---
+
+요즘 AI를 쓰다 보면 “이걸 정말 기계가 이해하고 있나?” 싶을 때가 많다. 코드를 고치고, 문서를 정리하고, 몇 시간짜리 에이전트 작업을 돌리기도 한다.
+
+그런데 껍질을 한 겹만 벗겨 보면 출발점은 의외로 단순하다. 거대언어모델(LLM)이 하는 일은 본질적으로 하나다. **앞선 문맥을 보고 다음에 올 가장 그럴듯한 토큰(단어 조각)을 예측하는 것**이다.
+
+이 단순한 구조가 2020년부터 2026년까지 어떤 단계를 거쳐 지금의 에이전트 생태계까지 왔을까. 동작 원리부터 연도별 핵심 변곡점까지 공식 논문과 기업 발표를 기준으로 정리했다.
+
+## 1. LLM의 동작 원리: 네 단계로 끝나는 큰 그림
+
+LLM 내부의 수학을 전부 따라갈 필요는 없다. 전체 흐름은 크게 네 단계로 이해하면 충분하다.
+
+**첫째, 토큰화(Tokenization)와 임베딩.** 모델은 문장을 사람이 읽는 글자 그대로 보지 않는다. 단어나 어절을 잘게 쪼갠 ‘토큰’으로 바꾸고, 각 토큰을 수천 차원의 숫자 벡터(임베딩)로 변환한다. 의미가 비슷한 말은 이 공간 안에서 가까운 위치에 놓인다.
+
+**둘째, 어텐션(Attention)과 트랜스포머(Transformer).** 2017년 구글 연구진이 발표한 *Attention Is All You Need* 논문이 출발점이었다. 이전의 RNN은 문장을 앞에서부터 한 단어씩 순서대로 읽어야 했지만, 트랜스포머는 문장 전체를 한꺼번에 병렬로 읽는다. 셀프 어텐션(Self-Attention)을 통해 “이 단어가 문장 안의 어느 단어와 강하게 연결되는지” 가중치를 계산한다.
+
+수학적으로는 입력을 Query(Q), Key(K), Value(V)로 투영한 뒤, Q와 K의 내적을 차원 크기의 제곱근으로 나눠 소프트맥스(softmax)로 가중치를 구하고 V를 곱한다. 이 연산을 여러 개의 헤드(Multi-Head Attention)로 병렬 수행하면 문법, 지시대명사, 문맥 관계를 동시에 잡아낼 수 있다.
+
+**셋째, 사전학습(Pre-training).** 인터넷 텍스트, 책, 코드 같은 방대한 데이터를 넣고 다음 토큰을 맞히는 연습을 반복한다. 여기서 별도의 정답 라벨은 필요 없다. 문장의 뒷부분 자체가 정답지이기 때문이다. 이 과정에서 모델의 가중치 안에 언어 규칙과 패턴이 압축된다.
+
+**넷째, 사후학습(Post-training)과 추론.** 사전학습만 끝낸 모델은 ‘다음에 올 법한 글’을 이어 쓸 뿐, 사람의 질문에 의도대로 답하는 비서는 아니다. 그래서 지시를 따르는 예시 데이터로 미세조정(SFT)하고, 사람의 선호나 검증 가능한 보상 신호로 강화학습(RLHF, RL)을 거친다. 2024년 이후에는 답을 바로 내놓기 전에 내부적으로 생각의 사슬(Chain of Thought)을 길게 펼치는 추론 학습이 한 축으로 자리 잡았다.
+
+실무에서는 여기에 외부 문서를 검색해 프롬프트에 함께 넣는 **RAG(검색 증강 생성)**가 널리 쓰인다. RAG 자체는 2020년 논문에서 제안된 방식이지만, 2023~2024년 기업 문서 검색과 결합한 응용 패턴으로 대중화됐다.
+
+## 2. 2020~2022: 크기 경쟁에서 “말귀를 알아듣는 AI”로
+
+**2020년 — GPT-3와 스케일링.** OpenAI는 1,750억 개 파라미터(매개변수)의 GPT-3 논문을 내놨다. 모델과 데이터, 연산량을 키웠더니 별도의 추가 학습(파인튜닝) 없이도 프롬프트에 예시 몇 개만 적어 주면 번역, 질의응답, 요약까지 해내는 퓨샷(Few-shot) 능력이 나타났다.
+
+**2022년 — 두 번의 방향 전환.** 2022년은 LLM의 설계 원칙이 새로 쓰인 해였다.
+
+하나는 DeepMind의 **Chinchilla** 논문이었다. 400개 넘는 모델을 실험한 끝에 “같은 연산 예산이면 모델 크기와 학습 토큰 수를 함께 균형 있게 키워야 한다”는 법칙을 보였다. 실제로 700억 파라미터의 Chinchilla가 데이터만 4배 더 학습해 2,800억의 Gopher와 1,750억의 GPT-3를 앞섰다.
+
+다른 하나는 OpenAI의 **InstructGPT**와 **ChatGPT**였다. InstructGPT 논문에서 연구진은 사람의 피드백으로 강화학습(RLHF)을 거친 13억 파라미터 모델이 100배 큰 1,750억 GPT-3보다 사람 평가에서 더 선호된다는 결과를 제시했다. 같은 해 11월 ChatGPT가 공개되면서 LLM은 대중이 직접 쓰는 도구가 됐다.
+
+## 3. 2023~2024: 멀티모달, 정렬 간소화, 도구 호출, 그리고 추론의 시작
+
+**2023년 — 실무 성능, 오픈웨이트, 그리고 도구 호출.** 3월 공개된 **GPT-4**는 텍스트와 이미지를 함께 입력받는 멀티모달 모델이 됐고, 미국 모의 변호사 시험에서 상위 약 10% 수준의 성적을 냈다. 다만 OpenAI는 경쟁과 안전을 이유로 모델 크기나 학습 방식 같은 내부 구조를 공개하지 않았다.
+
+이후 오픈웨이트 생태계가 빠르게 커졌다. 7월 Meta는 자체 커뮤니티 라이선스로 **Llama 2**(7B~70B)를 공개했고, 12월 Mistral AI는 **Mixtral 8x7B**를 Apache 2.0 라이선스로 내놨다. Mixtral은 총 467억 파라미터지만 토큰마다 8개 전문가 중 2개(129억 파라미터)만 활성화하는 희소 전문가 혼합(SMoE) 구조로 추론 속도를 크게 높였다.
+
+같은 해 기반 기술에서도 중요한 변화가 잇달았다. 5월 **DPO** 논문은 보상 모델과 강화학습 없이 선호 쌍으로 직접 정렬하는 방식을 제안해 RLHF의 복잡도를 낮췄고, 6월 OpenAI는 외부 함수 호출을 JSON으로 출력하는 **Function calling** API를 내놓았다. 7월에는 어텐션 계산을 약 2배 빠르게 해 긴 문맥 비용을 줄인 **FlashAttention-2**가 나왔고, 12월 구글은 텍스트·코드·오디오·이미지·비디오를 처음부터 함께 학습한 **Gemini 1.0**을 발표했다.
+
+**2024년 — 롱컨텍스트, 실시간 멀티모달, MCP, 그리고 ‘생각하는 모델’.** 2024년은 네 가지 흐름이 한꺼번에 겹쳤다.
+
+1. **긴 문맥(Long Context):** 2월 구글의 **Gemini 1.5 Pro**가 최대 100만 토큰 문맥 창을 프리뷰로 공개했고, 3월 Anthropic의 **Claude 3** 제품군(Haiku·Sonnet·Opus)도 20만 토큰(일부 고객 100만 토큰)과 높은 검색 정확도를 내세웠다.
+2. **실시간 멀티모달과 컴퓨터 사용:** 5월 OpenAI가 오디오·시각·텍스트를 한 모델로 처리하는 **GPT-4o**를 공개했다(GPT-4 Turbo 대비 2배 속도·절반 가격). 6월에는 Anthropic의 **Claude 3.5 Sonnet**이 이전 최상위 Opus를 넘어섰고, 10월 업그레이드에서는 화면을 보고 클릭·타이핑하는 **computer use**가 공개 베타로 나왔다.
+3. **오픈웨이트와 효율 경쟁:** Meta는 4월 **Llama 3**(8B·70B), 7월 **Llama 3.1**(405B)을 잇달아 내놨다. DeepSeek은 5월 **DeepSeek-V2**(총 236B·활성 21B)에서 MLA로 KV 캐시를 압축했고, 12월 **DeepSeek-V3**(총 671B·활성 37B MoE)를 278.8만 H800 GPU 시간으로 학습했다고 보고했다.
+4. **추론 패러다임과 도구 표준화:** 9월 OpenAI는 내부 사고 과정을 거치는 **o1-preview**를 공개했고(정식 o1은 12월 출시), 추론 시점(test-time compute) 연산량을 늘릴수록 성능이 오른다는 결과를 보였다. OpenAI가 보고한 연구용 o1 기준 2024 AIME 수학 경시에서 GPT-4o가 평균 12%에 머문 반면 o1은 단일 샘플 74%, 1,000개 재정렬 시 93%를 기록했다. 11월에는 Anthropic이 도구·데이터 연동 표준인 **MCP(Model Context Protocol)**를 오픈소스로 공개했다.
+
+## 4. 2025~2026: 에이전트 표준화와 목적별 모델 분화
+
+**2025년 — 오픈 추론, 코딩 에이전트, 표준 재단.** 1월 **DeepSeek-R1**이 MIT 라이선스로 가중치와 증류 모델 6종을 공개하며, DeepSeek은 자사 모델이 수학·코딩·추론에서 OpenAI o1과 대등한 성능이라고 밝혔다.
+
+2월에는 Anthropic이 **Claude 3.7 Sonnet**과 함께 터미널에서 파일을 고치고 명령을 실행하는 **Claude Code**를 제한된 연구 프리뷰로 선보였고, 5월 **Claude 4**(Opus·Sonnet) 출시와 함께 정식 서비스로 전환했다. 3월 구글은 **Gemini 2.5 Pro** 실험 버전을 공개했고, 4월 OpenAI의 **o3·o4-mini**는 추론 과정 안에서 웹 검색과 코드 실행, 이미지 분석 같은 ChatGPT 도구를 스스로 조합해 쓰기 시작했다. 8월에는 빠른 모델과 깊은 추론 모델을 실시간 라우터가 고르는 **GPT-5**가 나왔다.
+
+연말에도 큰 발표가 이어졌다. 11월 구글은 **Gemini 3 Pro** 프리뷰와 에이전트 개발 플랫폼 **Google Antigravity**를 공개했고, Anthropic은 **Claude Opus 4.5**의 가격을 입력 5달러·출력 25달러(100만 토큰당)로 내렸다. 12월에는 Linux Foundation 산하에 **Agentic AI Foundation**이 출범하며 Anthropic의 MCP, OpenAI의 AGENTS.md, Block의 goose가 기증됐다.
+
+**2026년 — 목적별 분화와 장기 자율 에이전트.** 2026년에는 모든 일을 큰 단일 모델 하나에 맡기기보다 **고속 실행, 장기 자율 엔지니어링, 보안 방어, 온디바이스 오픈 모델**로 역할이 분명하게 나뉘고 있다.
+
+4월에는 구글이 Apache 2.0 라이선스의 **Gemma 4**(E2B·E4B·26B MoE·31B Dense)를, DeepSeek이 100만 토큰 문맥의 가중치 공개 모델 **DeepSeek-V4** 프리뷰(V4-Pro 총 1.6T·활성 49B, V4-Flash 총 284B·활성 13B)를 내놨다. 6월 Anthropic은 같은 기반 모델을 일반용 **Claude Fable 5**와 검증된 보안·인프라 방어자용 **Claude Mythos 5**로 나눠 출시했다.
+
+하반기에는 9월 OpenAI가 컴퓨터 사용과 장시간 코딩을 내세운 **GPT-6 Astra**를, 9월 30일 구글이 장기 소프트웨어 엔지니어링용 **Gemini 4 Argon**(출력 한도 100만 토큰, 보안 방어자 우선 배포)을 공개했다. 구글은 12월 연말 연구 회고에서도 병렬 서브에이전트용 고속 모델, 보안 특화 모델, 상호작용 월드 모델(Genie 4), 온디바이스 임베딩(EmbeddingGemma 2)을 올해의 핵심 성과로 정리했다.
+
+## 한눈에 정리
+
+| 시기 | 핵심 키워드 | 대표 전환점 |
+| --- | --- | --- |
+| 2017 | 병렬 어텐션 | Transformer (`Attention Is All You Need`) |
+| 2020 | 스케일링과 퓨샷 | GPT-3 (175B), RAG 논문 |
+| 2022 | 연산 최적화와 정렬 | Chinchilla, InstructGPT(RLHF), ChatGPT |
+| 2023 | 멀티모달·DPO·도구 호출 | GPT-4, Llama 2, Mixtral 8x7B, DPO, Function calling, FlashAttention-2, Gemini 1.0 |
+| 2024 | 롱컨텍스트·추론·MCP | Gemini 1.5, Claude 3·3.5, GPT-4o, Llama 3/3.1, DeepSeek-V2/V3, o1-preview·o1, MCP |
+| 2025 | 오픈 추론·코딩 에이전트·표준화 | DeepSeek-R1, Claude 3.7·Code, Gemini 2.5·3, o3, Claude 4·Opus 4.5, GPT-5, Agentic AI Foundation |
+| 2026 | 목적별 분화·장기 자율 에이전트 | Gemma 4, DeepSeek-V4, Claude Fable 5·Mythos 5, GPT-6 Astra, Gemini 4 Argon, Genie 4 |
+
+---
+
+### 공식 문서·1차 자료
+
+- Vaswani et al. (2017), *Attention Is All You Need* — https://arxiv.org/abs/1706.03762
+- Brown et al. (2020), *Language Models are Few-Shot Learners (GPT-3)*, NeurIPS 2020 — https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html
+- Lewis et al. (2020), *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* — https://arxiv.org/abs/2005.11401v4
+- Hoffmann et al. (2022), *An empirical analysis of compute-optimal large language model training (Chinchilla)*, NeurIPS 2022 — https://proceedings.neurips.cc/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract-Conference.html
+- Ouyang et al. (2022), *Training language models to follow instructions with human feedback (InstructGPT)*, NeurIPS 2022 — https://proceedings.neurips.cc/paper/2022/hash/b1efde53be364a73914f58805a001731-Abstract.html
+- OpenAI (2023), *GPT-4 Technical Report* — https://arxiv.org/abs/2303.08774
+- Rafailov et al. (2023), *Direct Preference Optimization (DPO)* — https://arxiv.org/abs/2305.18290v1
+- OpenAI (2023), *Function calling and other API updates* — https://openai.com/index/function-calling-and-other-api-updates/
+- Dao (2023), *FlashAttention-2* — https://arxiv.org/abs/2307.08691
+- Meta AI (2023), *Llama 2: Open Foundation and Fine-Tuned Chat Models* — https://ai.meta.com/research/publications/llama-2-open-foundation-and-fine-tuned-chat-models/
+- Google (2023), *Introducing Gemini 1.0* — https://blog.google/intl/en-in/company-news/technology/introducing-gemini-our-largest-and-most-capable-ai-model/
+- Mistral AI (2023), *Mixtral of experts* — https://mistral.ai/news/mixtral-of-experts/
+- Google (2024), *Introducing Gemini 1.5* — https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/
+- Anthropic (2024), *Introducing the next generation of Claude (Claude 3)* — https://www.anthropic.com/news/claude-3-family
+- DeepSeek-AI (2024), *DeepSeek-V2* — https://arxiv.org/abs/2405.04434v1
+- OpenAI (2024), *Hello GPT-4o* — https://openai.com/index/hello-gpt-4o/
+- Anthropic (2024), *Claude 3.5 Sonnet* — https://www.anthropic.com/news/claude-3-5-sonnet
+- Meta AI (2024), *The Llama 3 Herd of Models* — https://ai.meta.com/research/publications/the-llama-3-herd-of-models/
+- OpenAI (2024), *Learning to reason with LLMs (o1)* — https://openai.com/index/learning-to-reason-with-llms/
+- Anthropic (2024), *Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku* — https://www.anthropic.com/news/3-5-models-and-computer-use
+- Anthropic (2024), *Introducing the Model Context Protocol (MCP)* — https://www.anthropic.com/news/model-context-protocol
+- DeepSeek-AI (2024), *DeepSeek-V3 Technical Report* — https://arxiv.org/abs/2412.19437
+- DeepSeek (2025), *DeepSeek-R1 Release* — https://www.deepseek.com/en/news/deepseek-r1/ (API: https://api-docs.deepseek.com/news/news250120)
+- Anthropic (2025), *Claude 3.7 Sonnet and Claude Code* — https://www.anthropic.com/news/claude-3-7-sonnet
+- Google (2025), *Gemini 2.5* — https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/
+- OpenAI (2025), *Introducing o3 and o4-mini* — https://openai.com/index/introducing-o3-and-o4-mini/
+- Anthropic (2025), *Introducing Claude 4* — https://www.anthropic.com/news/claude-4
+- OpenAI (2025), *Introducing GPT-5* — https://openai.com/index/introducing-gpt-5/
+- Google (2025), *Gemini 3* — https://blog.google/products-and-platforms/products/gemini/gemini-3/
+- Anthropic (2025), *Introducing Claude Opus 4.5* — https://www.anthropic.com/news/claude-opus-4-5
+- Linux Foundation (2025), *Agentic AI Foundation* — https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation
+- Google (2026), *Gemma 4* — https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+- DeepSeek (2026), *DeepSeek-V4 Preview* — https://api-docs.deepseek.com/news/news260424
+- Anthropic (2026), *Claude Fable 5 and Claude Mythos 5* — https://www.anthropic.com/news/claude-fable-5-mythos-5
+- OpenAI (2026), *GPT-6 Astra* — https://openai.com/index/gpt-6-astra/
+- Google (2026), *Introducing Gemini 4 Argon* — https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/
+- Google (2026), *Google’s 2026 year in review: Research breakthroughs for the agentic era* — https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/

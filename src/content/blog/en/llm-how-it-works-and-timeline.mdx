@@ -1,0 +1,123 @@
+---
+title: "How LLMs Work, and What Actually Changed Since 2020"
+description: "From Transformer attention and next-token prediction to GPT-3 in 2020, ChatGPT in 2022, reasoning models in 2024, and specialized agentic ecosystems in 2025–2026—grounded in primary papers and official announcements."
+pubDate: 2026-12-23
+category: "ai-automation"
+tags: ["LLM", "Transformer", "AI", "Agents", "Timeline"]
+draft: false
+---
+
+Use modern AI tools for a day and it is easy to wonder whether the machine actually understands what it is doing. It patches repositories, synthesizes documents, and runs multi-hour agent workflows.
+
+Strip away one layer, though, and the core mechanism is remarkably plain. A large language model (LLM) does essentially one thing: **given the context so far, predict the most likely next token.**
+
+How did that simple objective turn into the agent ecosystem of 2026 in just six years? Here is the short version—from mechanics to year-by-year turning points—grounded in primary papers and official vendor announcements.
+
+## 1. How an LLM Works, in Four Steps
+
+You do not need to derive every matrix multiplication to understand the pipeline. Four stages cover the big picture.
+
+**First, tokenization and embeddings.** Models do not read raw characters as humans do. Text is split into subword units called *tokens*, and each token is mapped to a high-dimensional vector (an embedding). Words with related meanings end up near one another in that vector space.
+
+**Second, attention and the Transformer.** Google researchers introduced the Transformer in their 2017 paper *Attention Is All You Need*. Earlier RNNs had to process text one token at a time in sequence. Transformers read the entire sequence in parallel and use self-attention to weight which tokens matter most to every other token.
+
+Mathematically, the input is projected into Query (Q), Key (K), and Value (V) matrices. The model takes the dot product of Q and K, scales by the square root of the key dimension, applies softmax to get weights, and multiplies by V. Running multiple heads in parallel lets the model track syntax, references, and context at the same time.
+
+**Third, pre-training.** Feed massive corpora of web text, books, and code into the model and train it to predict the next token. No hand-written labels are required—the rest of the sentence is the label. Over time, grammar, patterns, and statistical knowledge are compressed into the weights.
+
+**Fourth, post-training and reasoning.** A base model only completes plausible text; it does not naturally behave like a helpful assistant. Post-training adds supervised fine-tuning (SFT) on demonstrations and reinforcement learning from human feedback (RLHF) or verifiable rewards. Since 2024, reasoning training—letting the model generate an internal chain of thought before answering—has become a major pillar alongside direct responses.
+
+In production, systems frequently pair LLMs with **RAG (Retrieval-Augmented Generation)**, fetching external documents into the prompt. RAG itself dates back to a 2020 paper, though it became a mainstream enterprise pattern in 2023–2024.
+
+## 2. 2020–2022: From Raw Scale to Following Instructions
+
+**2020 — GPT-3 and scaling.** OpenAI published GPT-3 with 175 billion parameters. Scaling model size, data, and compute unlocked few-shot behavior: translation, Q&A, and summarization worked straight from a handful of examples in the prompt, with no gradient updates.
+
+**2022 — Two course corrections.** Two 2022 results rewrote how labs built LLMs.
+
+The first was DeepMind's **Chinchilla** paper. After training over 400 models, researchers showed that for a fixed compute budget, parameter count and training tokens should scale together. A 70B-parameter Chinchilla model trained on roughly four times more tokens outperformed both Gopher (280B) and GPT-3 (175B).
+
+The second was OpenAI's **InstructGPT** and **ChatGPT**. InstructGPT showed that a 1.3B-parameter model aligned with RLHF was preferred by human raters over the 100× larger 175B GPT-3. When ChatGPT launched in November 2022, LLMs moved out of research labs and into everyday software.
+
+## 3. 2023–2024: Multimodality, Simpler Alignment, Tool Calls, and Reasoning
+
+**2023 — Practical capability, open weights, and tool calling.** In March, **GPT-4** brought image-and-text input and scored around the top 10% on a simulated US bar exam—though OpenAI withheld architecture size, dataset construction, and training details for competitive and safety reasons.
+
+Open-weight models filled the gap quickly. In July, Meta released **Llama 2** (7B–70B) under a custom community license. In December, Mistral AI released **Mixtral 8x7B** under Apache 2.0—a sparse Mixture-of-Experts (SMoE) model with 46.7B total parameters but only 12.9B active per token, delivering sharp inference speedups.
+
+Three foundational shifts arrived the same year: **DPO** (May) simplified alignment by optimizing directly on preference pairs without a separate reward model; OpenAI's **Function calling** API (June) made structured JSON tool calls a standard product interface; and **FlashAttention-2** (July) sped up attention roughly 2×, lowering long-context training and serving costs. In December, Google introduced **Gemini 1.0**, built as a natively multimodal model across text, code, audio, images, and video.
+
+**2024 — Long context, native multimodality, MCP, and "thinking" models.** Four threads converged at once in 2024:
+
+1. **Long context:** Google previewed **Gemini 1.5 Pro** with up to a 1M-token context window (February), and Anthropic launched the **Claude 3** family—Haiku, Sonnet, and Opus—with 200K context and select 1M access (March).
+2. **Real-time multimodality and computer use:** OpenAI introduced **GPT-4o** (May), handling audio, vision, and text in one model at twice the speed and half the price of GPT-4 Turbo. Anthropic's **Claude 3.5 Sonnet** (June) surpassed the previous flagship Opus tier, and its October update introduced **computer use** in public beta.
+3. **Open-weight efficiency:** Meta shipped **Llama 3** (8B and 70B in April) and **Llama 3.1** (405B in July). DeepSeek introduced Multi-head Latent Attention (MLA) KV-cache compression in **DeepSeek-V2** (May) and followed with **DeepSeek-V3** (December, 671B total / 37B active MoE), reporting 2.788M H800 GPU hours for training.
+4. **Reasoning and tool standards:** In September, OpenAI previewed **o1-preview** (followed by GA o1 in December), showing that spending more *test-time compute* on internal chain of thought steadily boosts reasoning performance. On the 2024 AIME math exam using its research o1 model, OpenAI reported 74% single-sample accuracy and 93% with 1,000-sample reranking versus 12% for GPT-4o. In November, Anthropic open-sourced the **Model Context Protocol (MCP)** to standardize tool and data connections.
+
+## 4. 2025–2026: Agent Standards and Specialized Model Families
+
+**2025 — Open reasoning, coding agents, and governance.** In January, **DeepSeek-R1** shipped under the MIT license with six distilled models; DeepSeek stated its performance matched OpenAI o1 on math, coding, and reasoning tasks.
+
+In February, Anthropic introduced **Claude 3.7 Sonnet** alongside **Claude Code** as a limited research preview in the terminal; Claude Code became generally available with **Claude 4** (Opus and Sonnet) in May. Google launched **Gemini 2.5 Pro** experimentally in March. In April, OpenAI's **o3 and o4-mini** began autonomously combining ChatGPT tools—web search, code execution, image analysis—inside their reasoning loops, and **GPT-5** arrived in August with a real-time router switching between fast responses and deeper thinking.
+
+Late 2025 accelerated standardization. In November, Google released **Gemini 3 Pro** in preview alongside the **Google Antigravity** agentic platform, and Anthropic cut **Claude Opus 4.5** pricing to $5 / $25 per million tokens. In December, the **Agentic AI Foundation** launched under the Linux Foundation, with Anthropic donating MCP, OpenAI donating AGENTS.md, and Block donating goose.
+
+**2026 — Purpose-built specialization and long-horizon agents.** Rather than routing every task to one giant model, 2026 lineups split cleanly across fast execution, long-horizon autonomous engineering, cyber defense, and on-device open models.
+
+In April, Google released **Gemma 4** (E2B, E4B, 26B MoE, 31B Dense) under Apache 2.0, and DeepSeek previewed **DeepSeek-V4** with 1M context and open weights (V4-Pro: 1.6T total / 49B active; V4-Flash: 284B total / 13B active). In June, Anthropic shipped **Claude Fable 5** and **Claude Mythos 5**—the same underlying model split between general availability and vetted cyber/infrastructure defenders.
+
+Later in the year, OpenAI introduced **GPT-6 Astra** (September) focused on computer use and long-running coding, and Google released **Gemini 4 Argon** (September 30) with a 1M-token output limit aimed at long-horizon software engineering and cyber defense. Google's December 2026 year-in-review highlighted parallel subagent models, cyber-specialized models, interactive world models (Genie 4), and on-device embeddings (EmbeddingGemma 2).
+
+## Timeline at a Glance
+
+| Era | Core theme | Key milestones |
+| --- | --- | --- |
+| 2017 | Parallel attention | Transformer (*Attention Is All You Need*) |
+| 2020 | Scale and few-shot | GPT-3 (175B), RAG paper |
+| 2022 | Compute optimality and alignment | Chinchilla, InstructGPT (RLHF), ChatGPT |
+| 2023 | Multimodality, DPO, tool calls | GPT-4, Llama 2, Mixtral 8x7B, DPO, Function calling, FlashAttention-2, Gemini 1.0 |
+| 2024 | Long context, reasoning, MCP | Gemini 1.5, Claude 3/3.5, GPT-4o, Llama 3/3.1, DeepSeek-V2/V3, o1-preview/o1, MCP |
+| 2025 | Open reasoning, coding agents, standards | DeepSeek-R1, Claude 3.7 & Code, Gemini 2.5/3, o3, Claude 4 & Opus 4.5, GPT-5, Agentic AI Foundation |
+| 2026 | Specialization and long-horizon agents | Gemma 4, DeepSeek-V4, Claude Fable 5 / Mythos 5, GPT-6 Astra, Gemini 4 Argon, Genie 4 |
+
+---
+
+### Primary Sources & Official Releases
+
+- Vaswani et al. (2017), *Attention Is All You Need* — https://arxiv.org/abs/1706.03762
+- Brown et al. (2020), *Language Models are Few-Shot Learners (GPT-3)*, NeurIPS 2020 — https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html
+- Lewis et al. (2020), *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* — https://arxiv.org/abs/2005.11401v4
+- Hoffmann et al. (2022), *An empirical analysis of compute-optimal large language model training (Chinchilla)*, NeurIPS 2022 — https://proceedings.neurips.cc/paper/2022/hash/c1e2faff6f588870935f114ebe04a3e5-Abstract-Conference.html
+- Ouyang et al. (2022), *Training language models to follow instructions with human feedback (InstructGPT)*, NeurIPS 2022 — https://proceedings.neurips.cc/paper/2022/hash/b1efde53be364a73914f58805a001731-Abstract.html
+- OpenAI (2023), *GPT-4 Technical Report* — https://arxiv.org/abs/2303.08774
+- Rafailov et al. (2023), *Direct Preference Optimization (DPO)* — https://arxiv.org/abs/2305.18290v1
+- OpenAI (2023), *Function calling and other API updates* — https://openai.com/index/function-calling-and-other-api-updates/
+- Dao (2023), *FlashAttention-2* — https://arxiv.org/abs/2307.08691
+- Meta AI (2023), *Llama 2: Open Foundation and Fine-Tuned Chat Models* — https://ai.meta.com/research/publications/llama-2-open-foundation-and-fine-tuned-chat-models/
+- Google (2023), *Introducing Gemini 1.0* — https://blog.google/intl/en-in/company-news/technology/introducing-gemini-our-largest-and-most-capable-ai-model/
+- Mistral AI (2023), *Mixtral of experts* — https://mistral.ai/news/mixtral-of-experts/
+- Google (2024), *Introducing Gemini 1.5* — https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/
+- Anthropic (2024), *Introducing the next generation of Claude (Claude 3)* — https://www.anthropic.com/news/claude-3-family
+- DeepSeek-AI (2024), *DeepSeek-V2* — https://arxiv.org/abs/2405.04434v1
+- OpenAI (2024), *Hello GPT-4o* — https://openai.com/index/hello-gpt-4o/
+- Anthropic (2024), *Claude 3.5 Sonnet* — https://www.anthropic.com/news/claude-3-5-sonnet
+- Meta AI (2024), *The Llama 3 Herd of Models* — https://ai.meta.com/research/publications/the-llama-3-herd-of-models/
+- OpenAI (2024), *Learning to reason with LLMs (o1)* — https://openai.com/index/learning-to-reason-with-llms/
+- Anthropic (2024), *Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku* — https://www.anthropic.com/news/3-5-models-and-computer-use
+- Anthropic (2024), *Introducing the Model Context Protocol (MCP)* — https://www.anthropic.com/news/model-context-protocol
+- DeepSeek-AI (2024), *DeepSeek-V3 Technical Report* — https://arxiv.org/abs/2412.19437
+- DeepSeek (2025), *DeepSeek-R1 Release* — https://www.deepseek.com/en/news/deepseek-r1/ (API: https://api-docs.deepseek.com/news/news250120)
+- Anthropic (2025), *Claude 3.7 Sonnet and Claude Code* — https://www.anthropic.com/news/claude-3-7-sonnet
+- Google (2025), *Gemini 2.5* — https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/
+- OpenAI (2025), *Introducing o3 and o4-mini* — https://openai.com/index/introducing-o3-and-o4-mini/
+- Anthropic (2025), *Introducing Claude 4* — https://www.anthropic.com/news/claude-4
+- OpenAI (2025), *Introducing GPT-5* — https://openai.com/index/introducing-gpt-5/
+- Google (2025), *Gemini 3* — https://blog.google/products-and-platforms/products/gemini/gemini-3/
+- Anthropic (2025), *Introducing Claude Opus 4.5* — https://www.anthropic.com/news/claude-opus-4-5
+- Linux Foundation (2025), *Agentic AI Foundation* — https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation
+- Google (2026), *Gemma 4* — https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/
+- DeepSeek (2026), *DeepSeek-V4 Preview* — https://api-docs.deepseek.com/news/news260424
+- Anthropic (2026), *Claude Fable 5 and Claude Mythos 5* — https://www.anthropic.com/news/claude-fable-5-mythos-5
+- OpenAI (2026), *GPT-6 Astra* — https://openai.com/index/gpt-6-astra/
+- Google (2026), *Introducing Gemini 4 Argon* — https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/
+- Google (2026), *Google’s 2026 year in review: Research breakthroughs for the agentic era* — https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/
