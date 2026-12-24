@@ -1,0 +1,94 @@
+---
+title: "LLM·VLA·WFM 비교: 무엇을 입력받고 무엇을 출력하나"
+description: "대규모 언어 모델(LLM), 시각-언어-행동 모델(VLA), 월드 파운데이션 모델(WFM)의 입력·출력·학습 방식과 대표 모델을 회사 공식 발표와 논문 기준으로 비교했다."
+pubDate: 2026-12-25
+category: "tech"
+subcategory: "ai"
+tags: ["LLM", "VLA", "World Model", "Cosmos", "자율주행"]
+lang: "kr"
+draft: false
+---
+
+이 글은 회사 공식 발표와 논문만 출처로 썼다. 날짜는 각 출처에 적힌 발표일 또는 arXiv 제출일이다.
+
+## 요약
+
+- **LLM(대규모 언어 모델):** 텍스트를 받아 다음 토큰을 예측해 텍스트를 내놓는다.
+- **VLA(Vision-Language-Action 모델):** 사전학습된 시각-언어 모델(VLM)에 행동 출력을 더한 구조로, 카메라 영상과 지시문을 받아 로봇 동작이나 주행 궤적을 직접 내놓는다.
+- **WFM(World Foundation Model):** 과거 관측과 교란(행동 등)을 받아 다음 관측(주로 영상)을 예측·생성한다.
+
+VLA는 다음에 할 행동을 출력하고, WFM은 어떤 행동을 했을 때 이어질 관측을 출력한다. NVIDIA의 Cosmos 논문은 WFM의 활용처로 정책 평가, 정책 학습, 계획, 합성 데이터 생성을 든다.
+
+## 한눈에 보는 비교표
+
+| 구분 | LLM | VLA | WFM |
+| --- | --- | --- | --- |
+| 예측 대상 | 다음 텍스트 토큰 | 다음 행동(동작, 궤적) | 다음 관측(미래 영상) |
+| 입력 | 텍스트(멀티모달 LLM은 이미지 등도 받음) | 카메라 영상, 텍스트 지시. 주행 모델은 자차 이동 이력도 받음 | 과거 영상과 교란(행동, 텍스트 설명 등). Cosmos는 텍스트, 이미지, 영상, 로봇 센서·동작 데이터를 입력으로 든다 |
+| 출력 | 텍스트 | 로봇 동작 또는 주행 궤적. 일부는 추론 텍스트를 함께 출력 | 미래 영상(주행용은 다중 카메라 영상) |
+| 학습 데이터 | 대규모 텍스트 말뭉치, 지시·선호 라벨 | 웹 규모 비전-언어 데이터와 로봇 시연 또는 주행 데이터 | 대규모 영상(Cosmos는 원본 영상 약 2천만 시간) |
+| 학습 방식 | 자기회귀 사전학습 후 지시 따르기 미세조정과 RLHF | 사전학습 VLM을 백본으로 행동 데이터에 미세조정. 행동을 토큰으로 내거나(RT-2) 별도 연속 행동 디코더를 붙임(π0, Alpamayo-R1) | 범용 사전학습 후 특정 환경 데이터로 사후학습. 확산 계열과 자기회귀 계열이 있음 |
+| 대표 모델 | GPT-3(2020-05-28), InstructGPT(2022-01-27) | RT-2(2023-07-28), π0(2024-10-31), Gemini Robotics(2025-03-12), Alpamayo-R1(2025-12-01) | Cosmos(2025-01-06), GAIA-2(2025-03-26), Genie 3(2025-08-05) |
+| 공식 자료에 나온 활용 | 질의응답, 요약, 글·코드 생성 | 로봇 조작, 자율주행 경로 계획 | 합성 데이터 생성, 정책 평가·학습, 계획, 드문 주행 시나리오 생성 |
+
+## LLM
+
+- **GPT-3(arXiv 제출 2020-05-28):** OpenAI는 GPT-3를 "1,750억 파라미터의 자기회귀 언어 모델"로 소개했다. 논문은 기울기 갱신이나 미세조정 없이 텍스트로 과제와 예시만 주어 여러 작업을 수행하는 퓨샷 성능을 보고했다.
+- **InstructGPT(2022-01-27):** GPT-3를 사용자 지시를 더 잘 따르도록 조정한 모델이다. OpenAI가 밝힌 학습 단계는 사람이 쓴 시연 응답으로 지도 미세조정, 두 출력을 비교한 사람 라벨로 보상 모델 학습, 보상 모델을 기준으로 한 PPO 강화학습(RLHF)이다.
+
+LLM의 동작 원리와 발전 과정은 [LLM은 어떻게 작동하고, 2020년 이후 무엇이 바뀌었을까](/blog/llm-how-it-works-and-timeline/)에 정리했다.
+
+## VLA
+
+- **RT-2(2023-07-28):** Google DeepMind는 RT-2를 웹 데이터와 로봇 데이터로 학습하는 VLA 모델로 소개했다. 웹 규모로 사전학습된 VLM인 PaLI-X와 PaLM-E를 백본으로 쓰고, 로봇 행동을 언어 토큰처럼 숫자 문자열로 표현해 출력한다. 로봇 데이터는 RT-1에서 13대의 로봇으로 17개월간 사무실 주방에서 모은 시연 데이터다.
+- **π0(2024-10-31):** Physical Intelligence는 30억 파라미터 VLM에서 출발해, 확산 모델의 변형인 flow matching으로 연속 행동을 출력하는 행동 전문가(action expert)를 붙였다. 초당 최대 50회 모터 명령을 낸다. 학습에는 Open X-Embodiment 데이터와 8종 로봇에서 모은 자체 데이터를 썼다.
+- **Gemini Robotics(2025-03-12):** Google DeepMind가 Gemini 2.0에 물리적 행동을 새로운 출력 모달리티로 추가한 VLA 모델이다.
+- **Alpamayo-R1(2025-12-01):** NVIDIA는 NeurIPS에서 이 모델을 자율주행 연구용 최초의 오픈 추론 VLA로 발표했다. 모델 카드에 따르면 Cosmos-Reason VLM 백본(8.2B)과 확산 기반 궤적 디코더(2.3B)로 구성된다. 입력은 카메라 4대의 영상(카메라당 0.4초, 4프레임), 자차 이동 이력, 텍스트 명령이고, 출력은 인과 추론 텍스트와 6.4초 미래 궤적(10Hz, 64개 웨이포인트)이다.
+- **Alpamayo 1(2026-01-05):** NVIDIA는 CES에서 Alpamayo 1(10B)을 시뮬레이터 AlpaSim, 1,700시간 이상의 주행 데이터셋과 함께 발표했다. 차량에서 직접 돌리는 모델이 아니라, 개발자가 미세조정해 작은 런타임 모델로 증류하는 교사 모델로 안내했다.
+- **EMMA(2024-10-30):** Waymo가 Gemini 위에 만든 엔드투엔드 주행 모델로, 원본 카메라 영상과 텍스트를 받아 계획 궤적, 3D 객체 검출, 도로 그래프 요소를 텍스트로 출력한다. Waymo는 이 모델을 VLA가 아니라 "End-to-End Multimodal Model"로 부른다. Waymo가 밝힌 한계는 긴 영상 처리, 라이다·레이더 미사용, 추론 시간, 중간 판단 단계의 검증이다.
+
+## WFM
+
+- **Cosmos 논문(arXiv 제출 2025-01-07):** NVIDIA는 WFM을 과거 관측과 현재 교란을 받아 다음 관측을 예측하는 모델로 정의했다. 관측은 RGB 영상이고, 교란은 물리 AI가 취한 행동, 무작위 교란, 교란을 설명한 텍스트 등이다. 학습은 다양한 영상으로 범용 모델을 만드는 사전학습과, 특정 환경의 데이터로 특화 모델을 만드는 사후학습 두 단계다. 모델은 노이즈를 걷어내며 영상을 만드는 확산 계열과, 앞서 만든 부분에 이어 영상을 생성하는 자기회귀 계열로 나뉜다. 모은 원본 영상은 약 2천만 시간이다.
+- **Cosmos 발표(2025-01-06, CES):** NVIDIA는 Waabi가 데이터 큐레이션·시뮬레이션 용도로, Wayve가 드문 주행 시나리오 탐색 용도로 Cosmos를 평가하고 있으며, Foretellix가 시험 시나리오와 학습 데이터의 평가·생성에 Cosmos를 쓸 계획이라고 밝혔다.
+- **GAIA-2(arXiv 제출 2025-03-26):** Wayve의 자율주행용 잠재 확산 월드 모델이다. 자차 동역학, 다른 에이전트 배치, 환경 조건, 도로 의미 정보를 조건으로 받아 다중 카메라 영상을 생성하며, 논문은 흔한 시나리오와 드문 시나리오를 시뮬레이션하는 용도를 제시했다.
+- **Genie 3(2025-08-05):** Google DeepMind는 텍스트 프롬프트로 720p, 24fps로 실시간 탐색이 가능한 세계를 생성하며 수 분 동안 일관성을 유지한다고 밝혔다. DeepMind는 월드 모델을 "세계에 대한 이해를 바탕으로 세계의 일부를 시뮬레이션하는 AI 시스템"으로 설명한다.
+
+## 서로의 관계
+
+### LLM에서 VLA로
+
+공식 자료에 나온 VLA는 VLM을 백본으로 삼고 그 위에 행동 출력을 더한 구조다.
+
+- **RT-2:** VLM(PaLI-X, PaLM-E)의 출력 토큰으로 행동을 낸다.
+- **Gemini Robotics:** Gemini 2.0에 행동을 새 출력 모달리티로 추가했다.
+- **π0, Alpamayo-R1:** VLM 백본에 별도의 연속 행동 디코더(flow matching, 확산)를 붙였다.
+
+### WFM과 VLA
+
+- **Cosmos 논문:** WFM의 활용처로 정책 평가(실제 배치 대신 디지털 사본에서 시험), 정책 학습(보상 모델과 함께), 계획(행동 후보별 결과를 시뮬레이션), 합성 데이터 생성을 들고, 사전학습 WFM을 자율주행 관련 작업에 미세조정하는 사례를 실었다. 다만 논문은 이 활용처들에 대해서는 실증 결과가 없다고 명시했다.
+- **Genie 3:** DeepMind는 SIMA 에이전트가 목표를 향해 이동 행동을 보내고 Genie 3가 그 결과를 시뮬레이션하는 실험을 소개했다.
+- **Cosmos Policy:** NVIDIA는 2025-12-01 NeurIPS 발표에서 사전학습된 대형 영상 모델을 로봇 정책으로 바꾸는 프레임워크 Cosmos Policy를 공개했다.
+- **이름 주의:** Cosmos 브랜드에는 영상을 생성하는 WFM과 추론용 VLM(Cosmos Reason)이 함께 있다. Alpamayo-R1의 백본은 후자인 Cosmos Reason이다.
+
+### 자율주행 관련 모델 정리
+
+- **VLA 계열:** Alpamayo-R1은 주행 궤적과 함께 인과 추론 텍스트를 출력한다. EMMA는 계획 궤적, 객체 검출, 도로 그래프를 하나의 모델에서 텍스트로 출력한다.
+- **WFM 계열:** NVIDIA는 Cosmos의 주행 분야 활용으로 데이터 큐레이션, 드문 시나리오 탐색, 시험 시나리오 생성을 들었고, GAIA-2 논문은 흔한 시나리오와 드문 시나리오의 시뮬레이션을 제시했다.
+- **공개된 제약:** NVIDIA는 Alpamayo 1을 차량 탑재용이 아닌 교사 모델로 안내했고, Waymo는 EMMA가 라이다·레이더를 쓰지 않는다고 밝혔다.
+
+## 참고자료
+
+- [Language Models are Few-Shot Learners - OpenAI (arXiv)](https://arxiv.org/abs/2005.14165)
+- [Aligning language models to follow instructions - OpenAI](https://openai.com/index/instruction-following/)
+- [RT-2: New model translates vision and language into action - Google DeepMind](https://deepmind.google/blog/rt-2-new-model-translates-vision-and-language-into-action/)
+- [π0: Our First Generalist Policy - Physical Intelligence](https://www.pi.website/blog/pi0)
+- [Gemini Robotics brings AI into the physical world - Google DeepMind](https://deepmind.google/blog/gemini-robotics-brings-ai-into-the-physical-world/)
+- [Introducing EMMA - Waymo](https://waymo.com/blog/2024/10/introducing-emma/)
+- [NeurIPS 2025 오픈 모델 발표(Alpamayo-R1, Cosmos Policy) - NVIDIA 블로그](https://blogs.nvidia.com/blog/neurips-open-source-digital-physical-ai)
+- [Alpamayo-R1-10B 모델 카드 - NVIDIA (Hugging Face)](https://huggingface.co/nvidia/Alpamayo-R1-10B)
+- [Alpamayo 제품군 발표 - NVIDIA 뉴스룸](https://nvidianews.nvidia.com/news/alpamayo-autonomous-vehicle-development)
+- [Cosmos World Foundation Model Platform for Physical AI - NVIDIA (arXiv)](https://arxiv.org/abs/2501.03575)
+- [Cosmos 플랫폼 발표 - NVIDIA 뉴스룸](https://nvidianews.nvidia.com/news/nvidia-launches-cosmos-world-foundation-model-platform-to-accelerate-physical-ai-development)
+- [GAIA-2: A Controllable Multi-View Generative World Model for Autonomous Driving - Wayve (arXiv)](https://arxiv.org/abs/2503.20523)
+- [Genie 3: A new frontier for world models - Google DeepMind](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/)
