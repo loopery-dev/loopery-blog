@@ -2,8 +2,8 @@
 export const UI = {
 	ko: {
 		siteTitle: 'Looper',
-		siteDescription: '자동화 & 검증 — 믿고 손을 놓을 수 있는 루프를 짓습니다.',
-		heroTagline: '믿고 손을 놓을 수 있는 루프를 짓습니다.',
+		siteDescription: '원리부터 쌓아가는 지식 기록 — AI·SW·경제를 원리부터 확인해 정리합니다.',
+		heroTagline: '원리부터 쌓아가는 지식 기록',
 		heroCta: '최신 글 보러가기 →',
 		topicsTitle: '이 블로그에서 다루는 것들',
 		recentPosts: '최근 글',
@@ -19,8 +19,8 @@ export const UI = {
 	},
 	en: {
 		siteTitle: 'Looper',
-		siteDescription: 'Automation & Verification — building loops you can trust enough to let go of.',
-		heroTagline: 'I build loops you can trust enough to let go of.',
+		siteDescription: 'Knowledge built from first principles — AI, software, and economics, verified at the source.',
+		heroTagline: 'Knowledge built from first principles.',
 		heroCta: 'Read the latest posts →',
 		topicsTitle: 'What this blog covers',
 		recentPosts: 'Recent posts',
