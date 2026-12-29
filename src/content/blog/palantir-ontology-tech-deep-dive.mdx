@@ -2,6 +2,7 @@
 title: "팔란티어 해부: 온톨로지, AIP, 아폴로 — 기술로 읽는 PLTR"
 description: "팔란티어를 '빅데이터 분석 회사'로 보면 절반도 못 읽는다. 온톨로지가 왜 읽기 전용 시맨틱 레이어와 다른지, LLM이 권한을 넘지 못하게 막는 AIP의 설계, 기밀망까지 배포하는 아폴로의 제약 기반 오케스트레이션까지 기술 레이어별로 뜯어봤다."
 pubDate: 2026-09-28
+updatedDate: 2026-12-30
 category: "tech"
 subcategory: "ai"
 tags: ["Palantir", "온톨로지", "AIP", "엔터프라이즈AI", "Apollo"]
@@ -40,6 +41,8 @@ import Callout from '../../components/post/Callout.astro';
 | **Property** | 객체의 속성 | 화물의 현재 위치, 라인의 가동률 |
 | **Link** | 객체 간 관계 | 이 화물 ↔ 저 선박 ↔ 그 항구 |
 | **Action** | 허가된 조작 | 「출하 일정 재배정」, 「정비 오더 발행」 |
+
+팔란티어 공식 문서는 이 구성을 두 묶음으로 나눈다. 객체·속성·링크는 **의미(semantic) 요소**, 액션·함수·동적 보안은 **동작(kinetic) 요소**다. 문서는 Ontology가 "많은 경우 조직의 디지털 트윈" 역할을 한다고 쓴다.
 
 앞의 셋은 다른 제품에도 있다. dbt의 시맨틱 레이어, 데이터브릭스 Unity Catalog, 스노우플레이크 시맨틱 뷰 모두 테이블에 비즈니스 의미를 입힌다. **결정적 차이는 네 번째, Action이다.**
 
@@ -149,10 +152,10 @@ Ontology SDK(OSDK)는 온톨로지에서 **타입이 있는 클라이언트 SDK�
 
 소프트웨어 자체에 배포 제약을 인코딩한다. "이 서비스는 스키마 버전 N 이상에서만 동작한다", "유지보수 창구 안에서만 재시작한다", "이 컴플라이언스 체크를 통과해야 한다". Orchestration Engine은 분산 시스템의 상호 의존성과 제약을 인식하고, **제약이 충족될 때만** 변경을 적용한다.
 
-그리고 방향이 push가 아니라 **pull**이다.
+그리고 방향이 push가 아니라 **pull**이다. 공식 문서에 따르면 Apollo에는 고정된 목표 상태가 없다. Entity는 특정 버전이 아니라 '제품 + 릴리스 채널'로 정의되고, Apollo가 제약을 만족하는 계획(plan)을 제안한다. 건강 기준을 통과한 릴리스는 다음 채널로 승격되고, 실패하면 자동으로 회수된다.
 
 ```
-팔란티어: 선언적 지시를 발행 (desired state)
+팔란티어: 릴리스를 릴리스 채널에 올림 (고정된 목표 상태 없음)
             ↓
 각 환경의 아폴로 에이전트:
   구독 감시 → 제약 충족 확인 → 아티팩트 당겨옴
@@ -201,26 +204,26 @@ Ontology SDK(OSDK)는 온톨로지에서 **타입이 있는 클라이언트 SDK�
 3. **아래에서 올라오는 경쟁.** 범용 데이터 플랫폼들이 시맨틱 레이어와 에이전트 기능을 확장하면, 온톨로지의 차별점 중 "데이터·로직" 부분은 잠식될 수 있다. 그때 남는 건 "액션 + 거버넌스 + 인증 환경"인데, 이 부분의 방어력이 얼마나 지속될지가 장기 논점이다.
 4. **온톨로지는 표준이 아니라 독점 기술이다.** 개방 표준이 등장하면 락인 논리가 약해진다.
 
-## 8. 숫자로 확인되는 기술 채택 (2026년 2분기)
+## 8. 숫자로 확인되는 기술 채택 (2026년 3분기)
 
 기술 얘기를 길게 한 이유는, 최근 실적이 영업을 잘해서 나온 숫자로 보이지 않기 때문이다.
 
 <KpiGrid
 	items={[
-		{ label: '매출', value: '+93%', sub: '19.4억 달러 · YoY', tone: 'up' },
-		{ label: '미국 상업 부문', value: '+149%', sub: '7.64억 달러 · YoY', tone: 'up' },
-		{ label: 'Rule of 40', value: '155%', sub: '성장률 + 마진' },
-		{ label: '미국 상업 고객 수', value: '653개', sub: '+35% YoY', tone: 'up' },
-		{ label: '조정 FCF', value: '12.2억 달러', sub: '분기 10억 달러 돌파' },
-		{ label: 'FY2026 가이던스', value: '+80%', sub: '81.5~81.6억 달러', tone: 'up' },
+		{ label: '매출', value: '+96%', sub: '23.13억 달러 · YoY', tone: 'up' },
+		{ label: '미국 상업 부문', value: '+148%', sub: '9.84억 달러 · YoY', tone: 'up' },
+		{ label: '미국 정부 부문', value: '+96%', sub: '9.53억 달러 · YoY', tone: 'up' },
+		{ label: 'Rule of 40', value: '158%', sub: '성장률 + 마진' },
+		{ label: '조정 FCF', value: '12.16억 달러', sub: '마진 53%' },
+		{ label: 'FY2026 가이던스', value: '+91%', sub: '85.30~85.34억 달러', tone: 'up' },
 	]}
 />
 
-GAAP 순이익, 조정 영업이익, 조정 FCF가 모두 분기 10억 달러를 넘겼다. Rule of 40이 155%라는 건 성장률과 마진의 합이 정상 범위를 한참 벗어났다는 뜻이다.
+3분기(2026년 11월 2일 발표)에는 미국 상업 매출이 미국 정부 매출을 처음으로 넘었다고 회사 보도자료가 밝혔다. GAAP 순이익(11.28억 달러), 조정 영업이익(14.27억 달러), 조정 FCF가 모두 분기 10억 달러를 넘겼다. Rule of 40이 158%라는 건 성장률과 마진의 합이 정상 범위를 한참 벗어났다는 뜻이다.
 
 여기서 AIP 부트캠프를 다시 해석할 수 있다. 며칠 만에 고객사의 실제 문제를 풀어 보이는 게 가능한 건 영업 기법이 뛰어나서가 아니다. **온톨로지로 의미 모델을 세우고, OSDK로 타입 있는 앱을 즉시 생성하고, AIP Logic으로 LLM을 권한 안에서 액션에 묶을 수 있기 때문**이다. 부트캠프는 영업 전략이 아니라 아키텍처의 결과물이다.
 
-물론 이 숫자들이 밸류에이션 리스크를 없애주지는 않는다. +93% 성장이 주가에 이미 반영돼 있고, 성장률이 정상화되는 국면에서 멀티플 수축은 가혹할 수 있다. 정부 매출의 예산·정치 변수와 내부자 매도 이슈도 그대로 남아 있다. 다만 "실체 없는 AI 테마주"라는 비판에 대해서는, 기술 스택을 들여다보면 반박할 근거가 충분하다.
+물론 이 숫자들이 밸류에이션 리스크를 없애주지는 않는다. +96% 성장이 주가에 이미 반영돼 있고, 성장률이 정상화되는 국면에서 멀티플 수축은 가혹할 수 있다. 정부 매출의 예산·정치 변수와 내부자 매도 이슈도 그대로 남아 있다. 다만 "실체 없는 AI 테마주"라는 비판에 대해서는, 기술 스택을 들여다보면 반박할 근거가 충분하다.
 
 ## 마치며
 
@@ -248,6 +251,7 @@ AIP      — LLM을 타입 시스템 안에 권한째로 묶는 레이어
 - [AIP architecture overview](https://www.palantir.com/docs/foundry/architecture-center/aip-architecture) — AIP·Foundry의 서비스 메시, Apollo·Rubix 관계
 - [AIP, Foundry, and Apollo](https://www.palantir.com/docs/foundry/architecture-center/platforms) — 온톨로지가 데이터·로직·액션을 통합하는 구조
 - [Foundry platform overview](https://www.palantir.com/docs/foundry/platform-overview/overview)
+- [Ontology overview](https://www.palantir.com/docs/foundry/ontology/overview/) — 의미(semantic)·동작(kinetic) 요소
 
 **온톨로지 · 개발자 도구**
 - [AIP Logic — Overview](https://www.palantir.com/docs/foundry/logic/overview) / [Blocks](https://www.palantir.com/docs/foundry/logic/blocks) — 도구 3종(data/logic/action), LLM이 도구를 직접 호출하지 못하고 호출 사용자 권한 내에서 실행되는 모델
@@ -261,7 +265,7 @@ AIP      — LLM을 타입 시스템 안에 권한째로 묶는 레이어
 
 **아폴로 · 인증 환경**
 - [Palantir Apollo Orchestration: Constraint-Based Continuous Deployment](https://blog.palantir.com/palantir-apollo-orchestration-constraint-based-continuous-deployment-for-modern-architectures-cdf42da19ba4) — 제약 기반 오케스트레이션
-- [Apollo introduction](https://www.palantir.com/docs/apollo/core/introduction)
+- [Apollo introduction](https://www.palantir.com/docs/apollo/core/introduction) / [How Apollo works](https://www.palantir.com/docs/apollo/core/how-apollo-works) — 릴리스 채널, 고정된 목표 상태가 없는 제약·계획 모델
 - [How Palantir Meets IL6 Security Requirements with Apollo](https://blog.palantir.com/how-palantir-meets-il6-security-requirements-with-apollo-f6c3f0c51fe)
 - [Palantir Granted FedRAMP High Baseline Authorization (2024-12)](https://www.nasdaq.com/press-release/palantir-granted-fedramp-high-baseline-authorization-2024-12-03)
 - [Palantir FedStart](https://www.palantir.com/offerings/fedstart/)
@@ -273,6 +277,7 @@ AIP      — LLM을 타입 시스템 안에 권한째로 묶는 레이어
 - [Palantir Warp Speed](https://www.palantir.com/warpspeed/)
 
 **실적**
+- [Palantir Q3 2026 실적 보도자료 (SEC 8-K, 2026-11-02)](https://www.sec.gov/Archives/edgar/data/0001321655/000132165526000045/a2026q3ex991pressrelease.htm)
 - [Palantir Reports Q2 2026 Results](https://www.businesswire.com/news/home/20260802523449/en/Palantir-Reports-Q2-2026-U.S.-Comm-Revenue-Growth-of-149-YY-and-Revenue-Growth-of-93-YY-Raises-FY-2026-Revenue-Guidance-to-82-YY-Growth-and-U.S.-Comm-Revenue-Guidance-to-134-YY-Crushing-Consensus-Expectations)
 - [Form 10-Q, Q2 FY2026 — SEC](https://www.sec.gov/Archives/edgar/data/0001321655/000132165526000041/pltr-20260630.htm)
 
